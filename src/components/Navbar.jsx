@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, PhoneCall } from "lucide-react";
+import { Menu, X, PhoneCall, LogIn, LayoutDashboard } from "lucide-react";
 import { Logo } from "./ui.jsx";
+import { useStore } from "../lib/store.jsx";
 
 const LINKS = [
   { label: "Services", href: "#services" },
@@ -12,8 +13,10 @@ const LINKS = [
 ];
 
 export default function Navbar() {
+  const { currentUser } = useStore();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const dashboardHref = currentUser ? `#/${currentUser.role}` : "#/auth";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -39,8 +42,13 @@ export default function Navbar() {
       >
         <a href="#top" className="flex items-center gap-2.5">
           <Logo />
-          <span className="font-serif text-xl font-semibold tracking-wide text-emerald-900">
-            Abode of Peace
+          <span>
+            <span className="block font-serif text-xl leading-none font-semibold tracking-[0.12em] text-emerald-900">
+              XEVENTS
+            </span>
+            <span className="block font-serif text-[11px] text-gold-600 italic">
+              A Glimmer of Hope
+            </span>
           </span>
         </a>
 
@@ -59,6 +67,22 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-3">
+          <a
+            href={dashboardHref}
+            className="hidden items-center gap-1.5 rounded-xl border border-emerald-900/20 px-4 py-2.5 text-sm font-semibold text-emerald-900 transition-all duration-300 hover:border-gold-500/60 hover:bg-gold-100/40 sm:flex"
+          >
+            {currentUser ? (
+              <>
+                <LayoutDashboard className="h-4 w-4 text-gold-600" />
+                Dashboard
+              </>
+            ) : (
+              <>
+                <LogIn className="h-4 w-4 text-gold-600" />
+                Sign In
+              </>
+            )}
+          </a>
           <a
             href="#booking"
             className="hidden rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-semibold text-ivory shadow-lift transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-gold-glow sm:inline-block"
@@ -99,6 +123,23 @@ export default function Navbar() {
                 </li>
               ))}
               <li className="mt-2 border-t border-emerald-900/10 pt-3">
+                <a
+                  href={dashboardHref}
+                  onClick={() => setOpen(false)}
+                  className="mb-2 flex items-center justify-center gap-2 rounded-xl border border-emerald-900/20 px-4 py-3 text-sm font-semibold text-emerald-900"
+                >
+                  {currentUser ? (
+                    <>
+                      <LayoutDashboard className="h-4 w-4 text-gold-600" />
+                      Dashboard
+                    </>
+                  ) : (
+                    <>
+                      <LogIn className="h-4 w-4 text-gold-600" />
+                      Sign In
+                    </>
+                  )}
+                </a>
                 <a
                   href="#booking"
                   onClick={() => setOpen(false)}

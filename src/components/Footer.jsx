@@ -17,9 +17,10 @@ const COLUMNS = [
     links: [
       ["Grave Attending & Restorations", "#services"],
       ["Floral & Friday Tributes", "#services"],
+      ["Burial & Janaza Management", "#services"],
+      ["Kull & Khatam Ceremonies", "#services"],
       ["Virtual Memorial & Streaming", "#services"],
       ["Verification Reports", "#trust"],
-      ["Burial Event Management", "#booking"],
     ],
   },
   {
@@ -28,8 +29,8 @@ const COLUMNS = [
       ["Our Story", "#top"],
       ["Global Booking", "#booking"],
       ["Pricing & Packages", "#booking"],
-      ["Caretaker Careers", "#contact"],
-      ["Partner Cemeteries", "#contact"],
+      ["Become a Volunteer Worker", "#/auth"],
+      ["Sign In / Create Account", "#/auth"],
     ],
   },
   {
@@ -94,7 +95,14 @@ export default function Footer() {
         <div>
           <a href="#top" className="flex items-center gap-2.5">
             <Logo className="h-10 w-10" />
-            <span className="font-serif text-2xl font-semibold">Abode of Peace</span>
+            <span>
+              <span className="block font-serif text-2xl leading-none font-semibold tracking-[0.12em]">
+                XEVENTS
+              </span>
+              <span className="block font-serif text-sm text-gold-400 italic">
+                A Glimmer of Hope
+              </span>
+            </span>
           </a>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-ivory/60">
             Honoring departed loved ones back home with dignity, devotion, and
@@ -162,7 +170,7 @@ export default function Footer() {
       {/* bottom bar */}
       <div className="relative border-t border-ivory/10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-ivory/45 sm:flex-row">
-          <p>© {new Date().getFullYear()} Abode of Peace. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} XEVENTS. All rights reserved.</p>
           <p className="flex items-center gap-1.5">
             Crafted with <Heart className="h-3.5 w-3.5 fill-gold-500 text-gold-500" /> and
             reverence, serving families in 32 countries.

@@ -5,6 +5,10 @@ import {
   Video,
   BadgeCheck,
   ArrowUpRight,
+  Landmark,
+  HeartHandshake,
+  BookOpen,
+  UtensilsCrossed,
 } from "lucide-react";
 import { SectionHeading, TiltCard, FloatingMesh } from "./ui.jsx";
 
@@ -36,6 +40,33 @@ const SERVICES = [
     description:
       "Before-and-after high-resolution photos and video, geotagged cemetery coordinates, and timestamped digital reports delivered instantly over email and WhatsApp.",
     highlights: ["Before & after media", "Geotagged coordinates", "Timestamped reports", "Email & WhatsApp delivery"],
+  },
+];
+
+const CEREMONIES = [
+  {
+    icon: Landmark,
+    title: "Burial Management",
+    description:
+      "Complete burial arrangement — plot coordination, grave preparation, and dignified handling from arrival to final rest.",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Janaza Coordination",
+    description:
+      "Full janaza prayer arrangements: ghusl, kafan, transport, and congregation coordination with local mosques.",
+  },
+  {
+    icon: BookOpen,
+    title: "Kull Ceremony",
+    description:
+      "Traditional kull gatherings organized end-to-end — prayers, recitations, guest seating, and live streaming for family abroad.",
+  },
+  {
+    icon: UtensilsCrossed,
+    title: "Khatam — Food & Prayers",
+    description:
+      "Khatam completion ceremonies with Quran recitation, food preparation and distribution to guests and those in need.",
   },
 ];
 
@@ -100,6 +131,57 @@ export default function Services() {
                   >
                     Arrange this service
                     <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </article>
+              </TiltCard>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Ceremonial & religious services */}
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-20 text-center"
+        >
+          <p className="mb-3 flex items-center justify-center gap-3 text-xs font-semibold tracking-[0.28em] uppercase text-gold-600">
+            <span className="h-px w-8 bg-gold-500/60" aria-hidden="true" />
+            Ceremonial &amp; Religious Services
+            <span className="h-px w-8 bg-gold-500/60" aria-hidden="true" />
+          </p>
+          <h3 className="font-serif text-3xl font-semibold text-emerald-900">
+            Every rite honored, exactly as tradition asks
+          </h3>
+        </motion.div>
+
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {CEREMONIES.map((item, i) => (
+            <motion.div
+              key={item.title}
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <TiltCard maxTilt={6} className="h-full">
+                <article className="group flex h-full flex-col rounded-2xl border border-emerald-900/10 bg-ivory p-6 shadow-lift transition-all duration-500 hover:-translate-y-1.5 hover:border-gold-500/50 hover:shadow-lift-lg">
+                  <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-700 transition-transform duration-500 group-hover:scale-110">
+                    <item.icon className="h-5 w-5 text-gold-400" aria-hidden="true" />
+                  </span>
+                  <h4 className="font-serif text-lg font-semibold text-emerald-900">
+                    {item.title}
+                  </h4>
+                  <p className="mt-2 flex-1 text-xs leading-relaxed text-slate-soft">
+                    {item.description}
+                  </p>
+                  <a
+                    href="#booking"
+                    className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-emerald-900 transition-colors group-hover:text-gold-600"
+                  >
+                    Arrange now
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 </article>
               </TiltCard>
