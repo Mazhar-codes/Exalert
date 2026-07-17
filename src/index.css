@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Sacred Serenity palette ─────────────────────────────── */
+  --color-emerald-950: #06211e;
+  --color-emerald-900: #0b3c37;
+  --color-emerald-800: #114f48;
+  --color-emerald-700: #17635a;
+  --color-emerald-600: #1f7a6f;
+  --color-emerald-100: #d9ebe8;
+  --color-emerald-50: #eef7f5;
+
+  --color-gold-600: #b8942a;
+  --color-gold-500: #d4af37;
+  --color-gold-400: #e3c65e;
+  --color-gold-300: #efdb96;
+  --color-gold-100: #f9f1d9;
+
+  --color-ivory: #fdfbf7;
+  --color-ivory-dim: #f6f1e7;
+  --color-slate-ink: #1c2422;
+  --color-slate-soft: #5c6b67;
+
+  /* ── Typography ──────────────────────────────────────────── */
+  --font-serif: "Cormorant Garamond", "Georgia", serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* ── Depth system ────────────────────────────────────────── */
+  --shadow-lift:
+    0 1px 2px rgb(11 60 55 / 0.06), 0 8px 24px rgb(11 60 55 / 0.08),
+    0 24px 64px rgb(11 60 55 / 0.1);
+  --shadow-lift-lg:
+    0 2px 4px rgb(11 60 55 / 0.08), 0 16px 40px rgb(11 60 55 / 0.14),
+    0 48px 96px rgb(11 60 55 / 0.18);
+  --shadow-gold-glow:
+    0 0 0 1px rgb(212 175 55 / 0.35), 0 4px 16px rgb(212 175 55 / 0.25),
+    0 12px 48px rgb(212 175 55 / 0.18);
+
+  --animate-float-slow: float 9s ease-in-out infinite;
+  --animate-float-slower: float 13s ease-in-out infinite reverse;
+  --animate-shimmer: shimmer 3.2s linear infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-22px) rotate(6deg);
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% center;
+    }
+    100% {
+      background-position: 200% center;
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-ivory);
+  color: var(--color-slate-ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-gold-300);
+  color: var(--color-emerald-950);
+}
+
+/* Custom range slider used by the before/after comparison */
+.compare-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+.compare-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
+}
+.compare-range::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
+}
+.compare-range:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
