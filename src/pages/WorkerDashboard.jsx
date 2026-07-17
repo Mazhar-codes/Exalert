@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Hourglass,
   Send,
+  X,
 } from "lucide-react";
 import { useStore } from "../lib/store.jsx";
 import Shell from "../components/dashboard/Shell.jsx";
@@ -23,7 +24,7 @@ import {
   EmptyState,
   inputCls,
 } from "../components/dashboard/bits.jsx";
-import { fileToDataUrl } from "../lib/img.js";
+import { fileToDataUrl, usdPkr } from "../lib/img.js";
 
 function OpenJobCard({ job }) {
   const { currentUser, accounts, requestJob } = useStore();
@@ -52,7 +53,8 @@ function OpenJobCard({ job }) {
               {job.date}
             </span>
             <span className="flex items-center gap-1 font-semibold text-emerald-900">
-              <Wallet className="h-3.5 w-3.5 text-gold-600" />${job.budget}
+              <Wallet className="h-3.5 w-3.5 text-gold-600" />
+              {usdPkr(job.budget)}
             </span>
           </div>
         </div>
@@ -122,7 +124,7 @@ function OpenJobCard({ job }) {
 }
 
 function MyJobCard({ job, onChat }) {
-  const { currentUser, accounts, addPhoto } = useStore();
+  const { currentUser, accounts, addPhoto, removePhoto } = useStore();
   const poster = accounts.find((a) => a.id === job.userId);
   const fileRef = useRef(null);
   const [caption, setCaption] = useState("");
@@ -166,7 +168,8 @@ function MyJobCard({ job, onChat }) {
               {job.date}
             </span>
             <span className="flex items-center gap-1 font-semibold text-emerald-900">
-              <Wallet className="h-3.5 w-3.5 text-gold-600" />${job.budget}
+              <Wallet className="h-3.5 w-3.5 text-gold-600" />
+              {usdPkr(job.budget)}
             </span>
           </div>
         </div>
@@ -203,8 +206,18 @@ function MyJobCard({ job, onChat }) {
         {job.photos.length > 0 && (
           <div className="mb-3 grid grid-cols-3 gap-2">
             {job.photos.map((p) => (
-              <figure key={p.id} className="overflow-hidden rounded-xl border border-emerald-900/10">
+              <figure key={p.id} className="group/photo relative overflow-hidden rounded-xl border border-emerald-900/10">
                 <img src={p.dataUrl} alt={p.caption || "Uploaded proof"} className="aspect-[4/3] w-full object-cover" />
+                {job.status !== "completed" && p.workerId === currentUser.id && (
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(job.id, p.id)}
+                    aria-label={`Remove photo${p.caption ? `: ${p.caption}` : ""}`}
+                    className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-slate-ink/70 text-ivory opacity-100 shadow-sm backdrop-blur-sm transition hover:bg-red-500 sm:opacity-0 sm:group-hover/photo:opacity-100"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
                 {p.caption && (
                   <figcaption className="truncate bg-ivory-dim px-2 py-1.5 text-[10px] text-slate-soft">
                     {p.caption}

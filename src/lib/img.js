@@ -23,6 +23,17 @@ export function fileToDataUrl(file, maxDim = 900, quality = 0.72) {
   });
 }
 
+/* Indicative conversion rate for display until live FX arrives with the backend */
+export const PKR_RATE = 278;
+
+export function pkr(usd) {
+  return `₨${Math.round(usd * PKR_RATE).toLocaleString("en-US")}`;
+}
+
+export function usdPkr(usd) {
+  return `$${usd} · ${pkr(usd)}`;
+}
+
 export function formatDate(ts) {
   return new Date(ts).toLocaleDateString("en-GB", {
     day: "numeric",

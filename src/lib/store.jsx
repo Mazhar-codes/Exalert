@@ -442,6 +442,17 @@ export function StoreProvider({ children }) {
         }));
       },
 
+      removePhoto(jobId, photoId) {
+        setState((s) => ({
+          ...s,
+          jobs: s.jobs.map((j) =>
+            j.id === jobId
+              ? { ...j, photos: j.photos.filter((p) => p.id !== photoId) }
+              : j
+          ),
+        }));
+      },
+
       addPhoto(jobId, workerId, dataUrl, caption) {
         setState((s) => ({
           ...s,

@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   ChevronDown,
   Camera,
+  Download,
+  MessageSquareText,
 } from "lucide-react";
 import { useStore } from "../lib/store.jsx";
 import Shell from "../components/dashboard/Shell.jsx";
@@ -19,7 +21,7 @@ import {
   StatCard,
   VerifiedMark,
 } from "../components/dashboard/bits.jsx";
-import { formatDate } from "../lib/img.js";
+import { formatDate, formatTime, usdPkr } from "../lib/img.js";
 
 const th = "px-4 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-soft uppercase";
 const td = "px-4 py-3.5 text-sm text-slate-ink";
@@ -47,7 +49,7 @@ function PersonCell({ account }) {
 }
 
 export default function AdminDashboard() {
-  const { accounts, jobs, toggleVerified } = useStore();
+  const { accounts, jobs, messages, toggleVerified } = useStore();
   const [tab, setTab] = useState("overview");
   const [expandedJob, setExpandedJob] = useState(null);
 
@@ -56,6 +58,29 @@ export default function AdminDashboard() {
 
   const jobsByUser = (id) => jobs.filter((j) => j.userId === id);
   const jobsByWorker = (id) => jobs.filter((j) => j.workerId === id);
+
+  function downloadChatLog(job) {
+    const thread = messages
+      .filter((m) => m.jobId === job.id)
+      .sort((a, b) => a.ts - b.ts);
+    const nameOf = (id) => accounts.find((a) => a.id === id)?.name ?? "Unknown";
+    const lines = [
+      "XEVENTS — Chat Log",
+      `Job: ${job.service} at ${job.cemetery}, ${job.city} (${job.date})`,
+      `Family member: ${nameOf(job.userId)}`,
+      `Volunteer: ${job.workerId ? nameOf(job.workerId) : "Not assigned"}`,
+      `Exported: ${new Date().toLocaleString("en-GB")}`,
+      "".padEnd(60, "-"),
+      ...thread.map((m) => `[${formatTime(m.ts)}] ${nameOf(m.senderId)}: ${m.text}`),
+    ];
+    const blob = new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `xevents-chat-${job.id}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const tabs = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -216,7 +241,7 @@ export default function AdminDashboard() {
                   </td>
                   <td className={td}>{poster?.name ?? "—"}</td>
                   <td className={td}>{worker?.name ?? "—"}</td>
-                  <td className={`${td} font-semibold`}>${job.budget}</td>
+                  <td className={`${td} font-semibold whitespace-nowrap`}>{usdPkr(job.budget)}</td>
                   <td className={td}>{job.requests.length}</td>
                   <td className={td}><StatusBadge status={job.status} /></td>
                   <td className={td}>
@@ -237,6 +262,26 @@ export default function AdminDashboard() {
                       {job.notes && (
                         <p className="mb-4 max-w-2xl text-sm text-slate-soft italic">“{job.notes}”</p>
                       )}
+                      {(() => {
+                        const chatCount = messages.filter((m) => m.jobId === job.id).length;
+                        return (
+                          <div className="mb-5 flex flex-wrap items-center gap-3">
+                            <span className="flex items-center gap-1.5 text-xs text-slate-soft">
+                              <MessageSquareText className="h-4 w-4 text-gold-600" />
+                              {chatCount} chat message{chatCount === 1 ? "" : "s"} between family and volunteer
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => downloadChatLog(job)}
+                              disabled={chatCount === 0}
+                              className="flex items-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-semibold text-ivory transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              <Download className="h-3.5 w-3.5 text-gold-400" />
+                              Download Chat Log
+                            </button>
+                          </div>
+                        );
+                      })()}
                       <div className="grid gap-5 md:grid-cols-2">
                         <div>
                           <p className="mb-2 text-[11px] font-semibold tracking-wider text-slate-soft uppercase">

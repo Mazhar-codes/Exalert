@@ -25,7 +25,7 @@ import {
   inputCls,
   labelCls,
 } from "../components/dashboard/bits.jsx";
-import { formatDate } from "../lib/img.js";
+import { usdPkr, pkr } from "../lib/img.js";
 
 function JobCard({ job, onChat }) {
   const { accounts, approveRequest, declineRequest, completeJob } = useStore();
@@ -52,7 +52,8 @@ function JobCard({ job, onChat }) {
               {job.date}
             </span>
             <span className="flex items-center gap-1">
-              <Wallet className="h-3.5 w-3.5 text-gold-600" />${job.budget}
+              <Wallet className="h-3.5 w-3.5 text-gold-600" />
+              {usdPkr(job.budget)}
             </span>
           </div>
         </div>
@@ -241,6 +242,11 @@ function PostJobForm({ onPosted }) {
             Budget (USD)
           </label>
           <input id="budget" type="number" min="0" value={form.budget} onChange={set("budget")} placeholder="e.g. 150" className={inputCls} />
+          <p className="mt-1.5 text-xs text-slate-soft">
+            {Number(form.budget) > 0
+              ? `≈ ${pkr(Number(form.budget))} PKR`
+              : "Shown to volunteers in USD and PKR"}
+          </p>
         </div>
       </div>
       <div>

@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { SectionHeading } from "./ui.jsx";
+import { pkr } from "../lib/img.js";
 
 const CEMETERIES = [
   { id: "garden-city", name: "Garden City Cemetery", city: "Karachi", zoneFactor: 1.0 },
@@ -365,6 +366,11 @@ export default function Configurator() {
                 </motion.span>
               </AnimatePresence>
             </div>
+            {price && (
+              <p className="mt-1 text-right text-sm font-medium text-ivory/70">
+                ≈ {pkr(price)} PKR
+              </p>
+            )}
 
             <p className="mt-4 text-[11px] leading-relaxed text-ivory/50">
               Includes full photo &amp; video verification, geotagged report, and
