@@ -1,5 +1,7 @@
-import { JOB_STATUS } from "../../lib/store.jsx";
-import { BadgeCheck } from "lucide-react";
+import { useState } from "react";
+import { JOB_STATUS, useStore } from "../../lib/store.jsx";
+import { BadgeCheck, Star, Wallet, PlusCircle, ShieldBan } from "lucide-react";
+import { usdPkr } from "../../lib/img.js";
 
 const AVATAR_COLORS = [
   "bg-emerald-700",
@@ -37,6 +39,7 @@ export function StatusBadge({ status }) {
     gold: "bg-gold-100 text-gold-600 ring-gold-500/40",
     emerald: "bg-emerald-50 text-emerald-700 ring-emerald-700/30",
     slate: "bg-slate-ink/5 text-slate-soft ring-slate-ink/15",
+    red: "bg-red-50 text-red-600 ring-red-300",
   };
   return (
     <span
@@ -111,6 +114,84 @@ export function EmptyState({ icon: Icon, title, text }) {
       <p className="font-serif text-lg font-semibold text-emerald-900">{title}</p>
       <p className="mt-1 max-w-sm text-sm text-slate-soft">{text}</p>
     </div>
+  );
+}
+
+/* Star rating — display-only by default, interactive when onRate given */
+export function Stars({ value = 0, onRate, size = "h-4 w-4", label = "rating" }) {
+  const [hover, setHover] = useState(0);
+  const shown = hover || value;
+  return (
+    <span
+      className="inline-flex items-center gap-0.5"
+      role={onRate ? "radiogroup" : "img"}
+      aria-label={onRate ? `Choose ${label}` : `${value} out of 5 stars`}
+    >
+      {[1, 2, 3, 4, 5].map((n) =>
+        onRate ? (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={value === n}
+            aria-label={`${n} star${n > 1 ? "s" : ""}`}
+            onClick={() => onRate(n)}
+            onMouseEnter={() => setHover(n)}
+            onMouseLeave={() => setHover(0)}
+            className="transition-transform hover:scale-110"
+          >
+            <Star
+              className={`${size} ${n <= shown ? "fill-gold-500 text-gold-500" : "text-slate-ink/25"}`}
+            />
+          </button>
+        ) : (
+          <Star
+            key={n}
+            className={`${size} ${n <= Math.round(value) ? "fill-gold-500 text-gold-500" : "text-slate-ink/25"}`}
+          />
+        )
+      )}
+    </span>
+  );
+}
+
+/* Account wallet: balance held on-platform, with demo top-up */
+export function WalletCard({ subtitle }) {
+  const { currentUser, addFunds } = useStore();
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold-500/40 bg-gradient-to-br from-emerald-900 to-emerald-950 p-5 shadow-lift">
+      <div className="flex items-center gap-3.5">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-500/15 ring-1 ring-gold-500/40">
+          <Wallet className="h-5 w-5 text-gold-400" />
+        </span>
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-ivory/60 uppercase">
+            XEVENTS balance
+          </p>
+          <p className="font-serif text-2xl font-semibold text-gold-400">
+            {usdPkr(currentUser.balance)}
+          </p>
+          {subtitle && <p className="text-[11px] text-ivory/50">{subtitle}</p>}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => addFunds(currentUser.id, 100)}
+        className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-4 py-2.5 text-xs font-bold text-emerald-950 transition hover:bg-gold-400"
+      >
+        <PlusCircle className="h-4 w-4" />
+        Add $100 (demo)
+      </button>
+    </div>
+  );
+}
+
+export function BlacklistBadge() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-600 ring-1 ring-red-300">
+      <ShieldBan className="h-3 w-3" />
+      Blacklisted
+    </span>
   );
 }
 

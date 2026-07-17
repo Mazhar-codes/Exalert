@@ -12,8 +12,8 @@ import {
   Save,
   X,
 } from "lucide-react";
-import { useStore } from "../lib/store.jsx";
-import { inputCls, labelCls } from "../components/dashboard/bits.jsx";
+import { useStore, ratingOf } from "../lib/store.jsx";
+import { inputCls, labelCls, Stars, BlacklistBadge } from "../components/dashboard/bits.jsx";
 import { fileToDataUrl } from "../lib/img.js";
 
 const MAX_SECONDS = 60;
@@ -271,8 +271,31 @@ export default function WorkerProfile() {
       ? "pending"
       : "incomplete";
 
+  const rating = ratingOf(currentUser);
+
   return (
     <div className="max-w-2xl space-y-6">
+      {/* Rating summary */}
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-900/10 bg-ivory px-5 py-4 shadow-lift">
+        <span className="text-xs font-semibold tracking-wide text-slate-soft uppercase">
+          My rating
+        </span>
+        {rating ? (
+          <>
+            <Stars value={rating.avg} />
+            <span className="text-sm font-semibold text-emerald-900">
+              {rating.avg.toFixed(1)}
+            </span>
+            <span className="text-xs text-slate-soft">
+              ({rating.count} rating{rating.count === 1 ? "" : "s"})
+            </span>
+          </>
+        ) : (
+          <span className="text-sm text-slate-soft">No ratings yet</span>
+        )}
+        {currentUser.blacklisted && <BlacklistBadge />}
+      </div>
+
       {/* Status banner */}
       {status === "verified" && (
         <p className="flex items-center gap-2.5 rounded-2xl border border-emerald-700/30 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { X, Send, ShieldCheck, Lock } from "lucide-react";
+import { X, Send, ShieldCheck, Lock, Archive } from "lucide-react";
 import { useStore } from "../lib/store.jsx";
 import { Avatar } from "./dashboard/bits.jsx";
 import { formatTime } from "../lib/img.js";
@@ -116,7 +116,16 @@ export default function ChatPanel({ job, onClose }) {
           )}
         </div>
 
-        {/* Composer */}
+        {/* Composer — locked once the job is completed */}
+        {job.status === "completed" ? (
+          <p className="flex items-center gap-2.5 border-t border-emerald-900/10 bg-ivory-dim px-5 py-4 text-xs leading-relaxed text-slate-soft">
+            <Archive className="h-4.5 w-4.5 shrink-0 text-gold-600" />
+            This job is completed, so the conversation is closed. The full chat log
+            is archived with XEVENTS support under Job ID{" "}
+            <span className="font-semibold text-emerald-900">{job.id}</span> — quote
+            it if you need to raise a complaint.
+          </p>
+        ) : (
         <form onSubmit={submit} className="flex items-center gap-3 border-t border-emerald-900/10 bg-ivory px-4 py-3">
           <input
             value={text}
@@ -134,6 +143,7 @@ export default function ChatPanel({ job, onClose }) {
             <Send className="h-4.5 w-4.5" />
           </button>
         </form>
+        )}
       </motion.div>
     </div>
   );

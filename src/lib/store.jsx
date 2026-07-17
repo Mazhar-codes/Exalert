@@ -5,6 +5,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { PKR_RATE } from "./img.js";
 
 /*
  * Mock data layer for the XEVENTS MVP.
@@ -12,10 +13,18 @@ import {
  * syncs across tabs. When the real backend arrives, this file is the
  * single seam to replace: keep the action signatures, swap the internals
  * for API calls.
+ *
+ * Money model: balances/budgets stored in USD, displayed as USD + PKR.
+ * When a user posts a job the budget moves from their balance into
+ * platform escrow; on completion it is released to the worker. Expired
+ * jobs refund the user. Blacklist fines flow into platform fines.
  */
 
-const STORE_KEY = "xevents-store-v2";
+const STORE_KEY = "xevents-store-v3";
 const SESSION_KEY = "xevents-session-v1";
+
+export const FINE_PKR = 5000;
+export const FINE_USD = Math.round(FINE_PKR / PKR_RATE); // ≈ $18
 
 export const SERVICES = [
   "Grave Care & Restoration",
@@ -31,6 +40,7 @@ export const JOB_STATUS = {
   open: { label: "Open", tone: "gold" },
   assigned: { label: "In Progress", tone: "emerald" },
   completed: { label: "Completed", tone: "slate" },
+  expired: { label: "Due Date Passed", tone: "red" },
 };
 
 export const DEMO_CREDENTIALS = [
@@ -39,9 +49,25 @@ export const DEMO_CREDENTIALS = [
   { role: "worker", email: "worker@xevents.com", password: "worker123" },
 ];
 
+export function ratingOf(worker) {
+  const entries = [
+    ...(worker.ratings || []).map((r) => r.stars),
+    ...Array(worker.penalties || 0).fill(1), // each blacklist strike counts as a 1-star
+  ];
+  if (entries.length === 0) return null;
+  return {
+    avg: entries.reduce((a, b) => a + b, 0) / entries.length,
+    count: entries.length,
+  };
+}
+
 function svgPhoto(label) {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='480' height='320'><rect width='480' height='320' fill='#DCEDE9'/><rect y='225' width='480' height='95' fill='#7FA88F'/><rect x='190' y='95' width='100' height='145' rx='50' fill='#E8E4DA'/><path d='M240 120c-11 13-16 22-16 31a16 16 0 0 0 32 0c0-9-5-18-16-31z' fill='#D4AF37'/><text x='240' y='295' font-family='Georgia,serif' font-size='17' fill='#06211E' text-anchor='middle'>${label}</text></svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+function dateStr(ts) {
+  return new Date(ts).toISOString().slice(0, 10);
 }
 
 function buildSeed() {
@@ -61,6 +87,7 @@ function buildSeed() {
         bio: "Platform administrator",
         joined: now - 220 * day,
         verified: true,
+        balance: 0,
       },
       {
         id: "u1",
@@ -74,6 +101,7 @@ function buildSeed() {
         bio: "Arranging care for my father's resting place in Karachi.",
         joined: now - 90 * day,
         verified: true,
+        balance: 500,
       },
       {
         id: "w1",
@@ -88,6 +116,10 @@ function buildSeed() {
         skills: ["Grave restoration", "Stone polishing", "Janaza coordination"],
         joined: now - 150 * day,
         verified: true,
+        balance: 150,
+        blacklisted: false,
+        penalties: 0,
+        ratings: [{ jobId: "past-1", stars: 5 }, { jobId: "past-2", stars: 4 }],
         profileSubmitted: true,
         dob: "1988-04-12",
         fatherName: "Ghulam Hussain",
@@ -108,6 +140,7 @@ function buildSeed() {
         bio: "Organizing my grandmother's kull ceremony from abroad.",
         joined: now - 60 * day,
         verified: true,
+        balance: 400,
       },
       {
         id: "u3",
@@ -121,6 +154,7 @@ function buildSeed() {
         bio: "Annual khatam arrangements for my mother.",
         joined: now - 200 * day,
         verified: false,
+        balance: 200,
       },
       {
         id: "w2",
@@ -135,6 +169,10 @@ function buildSeed() {
         skills: ["Floral tributes", "Khatam catering", "Photography"],
         joined: now - 110 * day,
         verified: true,
+        balance: 290,
+        blacklisted: false,
+        penalties: 0,
+        ratings: [{ jobId: "j3", stars: 5 }],
         profileSubmitted: true,
         dob: "1992-09-03",
         fatherName: "Abdul Shah",
@@ -156,6 +194,10 @@ function buildSeed() {
         skills: ["Event coordination", "Live streaming"],
         joined: now - 20 * day,
         verified: false,
+        balance: 0,
+        blacklisted: false,
+        penalties: 0,
+        ratings: [],
         profileSubmitted: false,
         dob: "",
         fatherName: "",
@@ -172,13 +214,18 @@ function buildSeed() {
         service: "Grave Care & Restoration",
         cemetery: "Garden City Cemetery",
         city: "Karachi",
-        date: new Date(now + 9 * day).toISOString().slice(0, 10),
+        date: dateStr(now + 9 * day),
+        deadline: dateStr(now + 12 * day),
         budget: 120,
         notes:
           "Full deep clean and stone polish before my father's death anniversary. Please send before/after photos.",
         status: "open",
         createdAt: now - 2 * day,
+        acceptedAt: null,
+        completedAt: null,
         workerId: null,
+        rating: null,
+        overdueProcessed: false,
         photos: [],
         requests: [
           {
@@ -196,13 +243,18 @@ function buildSeed() {
         service: "Kull Ceremony",
         cemetery: "Eternal Rest Memorial Park",
         city: "Lahore",
-        date: new Date(now + 4 * day).toISOString().slice(0, 10),
+        date: dateStr(now + 4 * day),
+        deadline: dateStr(now + 6 * day),
         budget: 350,
         notes:
           "Kull ceremony for my grandmother — arrange prayers, food for 40 guests, and livestream for family in the US.",
         status: "assigned",
         createdAt: now - 6 * day,
+        acceptedAt: now - 5 * day,
+        completedAt: null,
         workerId: "w1",
+        rating: null,
+        overdueProcessed: false,
         photos: [],
         requests: [
           {
@@ -226,12 +278,17 @@ function buildSeed() {
         service: "Khatam — Food & Prayers",
         cemetery: "Hillside Graveyard",
         city: "Islamabad",
-        date: new Date(now - 12 * day).toISOString().slice(0, 10),
+        date: dateStr(now - 12 * day),
+        deadline: dateStr(now - 11 * day),
         budget: 200,
         notes: "Annual khatam with Quran recitation and food for 25 people.",
         status: "completed",
         createdAt: now - 20 * day,
+        acceptedAt: now - 18 * day,
+        completedAt: now - 12 * day,
         workerId: "w2",
+        rating: 5,
+        overdueProcessed: false,
         photos: [
           {
             id: "p1",
@@ -274,7 +331,61 @@ function buildSeed() {
         ts: now - 3 * day,
       },
     ],
+    complaints: [
+      {
+        id: "c1",
+        jobId: "j3",
+        fromId: "u3",
+        text: "The khatam went well overall, but the food was served 40 minutes later than the agreed time. Sharing for the record.",
+        ts: now - 11 * day,
+        status: "open",
+      },
+    ],
+    platform: {
+      escrow: 470, // j1 (120) + j2 (350) held
+      fines: 0,
+    },
   };
+}
+
+function endOfDay(dateString) {
+  return new Date(`${dateString}T23:59:59`).getTime();
+}
+
+/*
+ * Deadline sweep (idempotent):
+ * - open jobs past deadline → expired, budget refunded from escrow
+ * - assigned jobs past deadline → worker blacklisted + 1-star penalty
+ */
+function sweep(s) {
+  const now = Date.now();
+  let accounts = s.accounts;
+  const platform = { ...s.platform };
+  let changed = false;
+
+  const jobs = s.jobs.map((j) => {
+    if (!j.deadline) return j;
+    if (j.status === "open" && now > endOfDay(j.deadline)) {
+      changed = true;
+      platform.escrow -= j.budget;
+      accounts = accounts.map((a) =>
+        a.id === j.userId ? { ...a, balance: a.balance + j.budget } : a
+      );
+      return { ...j, status: "expired" };
+    }
+    if (j.status === "assigned" && now > endOfDay(j.deadline) && !j.overdueProcessed) {
+      changed = true;
+      accounts = accounts.map((a) =>
+        a.id === j.workerId
+          ? { ...a, blacklisted: true, penalties: (a.penalties || 0) + 1 }
+          : a
+      );
+      return { ...j, overdueProcessed: true };
+    }
+    return j;
+  });
+
+  return changed ? { ...s, accounts, jobs, platform } : s;
 }
 
 const StoreCtx = createContext(null);
@@ -293,11 +404,11 @@ export function StoreProvider({ children }) {
   const [state, setState] = useState(() => {
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) return sweep(JSON.parse(raw));
     } catch {
       /* corrupted store — reseed */
     }
-    return buildSeed();
+    return sweep(buildSeed());
   });
 
   const [session, setSession] = useState(() => {
@@ -336,6 +447,12 @@ export function StoreProvider({ children }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  /* Re-run the deadline sweep once a minute so expiry happens live */
+  useEffect(() => {
+    const t = setInterval(() => setState((s) => sweep(s)), 60000);
+    return () => clearInterval(t);
+  }, []);
+
   const value = useMemo(() => {
     const currentUser =
       session && state.accounts.find((a) => a.id === session.id);
@@ -344,6 +461,8 @@ export function StoreProvider({ children }) {
       accounts: state.accounts,
       jobs: state.jobs,
       messages: state.messages,
+      complaints: state.complaints,
+      platform: state.platform,
       currentUser: currentUser || null,
 
       login(email, password) {
@@ -373,9 +492,24 @@ export function StoreProvider({ children }) {
           country: country.trim(),
           phone: "",
           bio: "",
-          skills: role === "worker" ? [] : undefined,
           joined: Date.now(),
           verified: false,
+          balance: 0,
+          ...(role === "worker"
+            ? {
+                skills: [],
+                blacklisted: false,
+                penalties: 0,
+                ratings: [],
+                profileSubmitted: false,
+                dob: "",
+                fatherName: "",
+                address: "",
+                cnicFront: null,
+                cnicBack: null,
+                introVideo: null,
+              }
+            : {}),
         };
         setState((s) => ({ ...s, accounts: [...s.accounts, account] }));
         setSession({ id: account.id });
@@ -386,20 +520,50 @@ export function StoreProvider({ children }) {
         setSession(null);
       },
 
+      /* Demo top-up: real payments arrive with the backend */
+      addFunds(accountId, amountUsd) {
+        setState((s) => ({
+          ...s,
+          accounts: s.accounts.map((a) =>
+            a.id === accountId ? { ...a, balance: a.balance + amountUsd } : a
+          ),
+        }));
+      },
+
       postJob(userId, data) {
+        const budget = Number(data.budget) || 0;
+        const user = state.accounts.find((a) => a.id === userId);
+        if (budget <= 0)
+          return { ok: false, error: "Please set a budget for this job." };
+        if (user.balance < budget)
+          return {
+            ok: false,
+            error: `Insufficient balance. This job needs $${budget} held in escrow, but your balance is $${user.balance}. Please add funds first.`,
+          };
         const job = {
           id: uid("job"),
           userId,
           ...data,
-          budget: Number(data.budget) || 0,
+          budget,
           status: "open",
           createdAt: Date.now(),
+          acceptedAt: null,
+          completedAt: null,
           workerId: null,
+          rating: null,
+          overdueProcessed: false,
           photos: [],
           requests: [],
         };
-        setState((s) => ({ ...s, jobs: [job, ...s.jobs] }));
-        return job;
+        setState((s) => ({
+          ...s,
+          jobs: [job, ...s.jobs],
+          accounts: s.accounts.map((a) =>
+            a.id === userId ? { ...a, balance: a.balance - budget } : a
+          ),
+          platform: { ...s.platform, escrow: s.platform.escrow + budget },
+        }));
+        return { ok: true, job };
       },
 
       requestJob(jobId, workerId, message) {
@@ -428,6 +592,7 @@ export function StoreProvider({ children }) {
                   ...j,
                   status: "assigned",
                   workerId,
+                  acceptedAt: Date.now(),
                   requests: j.requests.map((r) => ({
                     ...r,
                     status: r.workerId === workerId ? "approved" : "declined",
@@ -454,11 +619,88 @@ export function StoreProvider({ children }) {
         }));
       },
 
+      /* Completion releases the escrowed budget to the worker and closes chat */
       completeJob(jobId) {
+        setState((s) => {
+          const job = s.jobs.find((j) => j.id === jobId);
+          if (!job || job.status !== "assigned") return s;
+          return {
+            ...s,
+            jobs: s.jobs.map((j) =>
+              j.id === jobId
+                ? { ...j, status: "completed", completedAt: Date.now() }
+                : j
+            ),
+            accounts: s.accounts.map((a) =>
+              a.id === job.workerId
+                ? { ...a, balance: a.balance + job.budget }
+                : a
+            ),
+            platform: { ...s.platform, escrow: s.platform.escrow - job.budget },
+          };
+        });
+      },
+
+      rateWorker(jobId, stars) {
+        setState((s) => {
+          const job = s.jobs.find((j) => j.id === jobId);
+          if (!job || !job.workerId || job.rating) return s;
+          return {
+            ...s,
+            jobs: s.jobs.map((j) => (j.id === jobId ? { ...j, rating: stars } : j)),
+            accounts: s.accounts.map((a) =>
+              a.id === job.workerId
+                ? { ...a, ratings: [...(a.ratings || []), { jobId, stars }] }
+                : a
+            ),
+          };
+        });
+      },
+
+      /* Blacklisted workers pay a ₨5,000 fine from balance to unlock */
+      payFine(workerId) {
+        const worker = state.accounts.find((a) => a.id === workerId);
+        if (!worker?.blacklisted)
+          return { ok: false, error: "This account is not blacklisted." };
+        if (worker.balance < FINE_USD)
+          return {
+            ok: false,
+            error: `Insufficient balance. The fine is ₨${FINE_PKR.toLocaleString()} (≈ $${FINE_USD}), but your balance is $${worker.balance}. Please add funds first.`,
+          };
         setState((s) => ({
           ...s,
-          jobs: s.jobs.map((j) =>
-            j.id === jobId ? { ...j, status: "completed" } : j
+          accounts: s.accounts.map((a) =>
+            a.id === workerId
+              ? { ...a, balance: a.balance - FINE_USD, blacklisted: false }
+              : a
+          ),
+          platform: { ...s.platform, fines: s.platform.fines + FINE_USD },
+        }));
+        return { ok: true };
+      },
+
+      fileComplaint(jobId, fromId, text) {
+        setState((s) => ({
+          ...s,
+          complaints: [
+            {
+              id: uid("cmp"),
+              jobId,
+              fromId,
+              text,
+              ts: Date.now(),
+              status: "open",
+            },
+            ...s.complaints,
+          ],
+        }));
+      },
+
+      resolveComplaint(complaintId) {
+        setState((s) => ({
+          ...s,
+          complaints: s.complaints.map((c) =>
+            c.id === complaintId ? { ...c, status: "resolved" } : c
           ),
         }));
       },
@@ -491,7 +733,10 @@ export function StoreProvider({ children }) {
         }));
       },
 
+      /* Chat is closed once a job is completed — its log stays archived for admin */
       sendMessage(jobId, senderId, text) {
+        const job = state.jobs.find((j) => j.id === jobId);
+        if (!job || job.status === "completed") return null;
         const msg = { id: uid("msg"), jobId, senderId, text, ts: Date.now() };
         setState((s) => ({ ...s, messages: [...s.messages, msg] }));
         return msg;

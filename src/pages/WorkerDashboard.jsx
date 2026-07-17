@@ -15,8 +15,13 @@ import {
   X,
   UserRound,
   ShieldAlert,
+  ShieldBan,
+  Hash,
+  Flag,
+  CalendarClock,
+  BadgeDollarSign,
 } from "lucide-react";
-import { useStore } from "../lib/store.jsx";
+import { useStore, FINE_PKR, FINE_USD } from "../lib/store.jsx";
 import Shell from "../components/dashboard/Shell.jsx";
 import ChatPanel from "../components/ChatPanel.jsx";
 import {
@@ -24,6 +29,7 @@ import {
   StatusBadge,
   StatCard,
   EmptyState,
+  WalletCard,
   inputCls,
 } from "../components/dashboard/bits.jsx";
 import { fileToDataUrl, usdPkr } from "../lib/img.js";
@@ -60,6 +66,12 @@ function OpenJobCard({ job, onNeedProfile }) {
               <Wallet className="h-3.5 w-3.5 text-gold-600" />
               {usdPkr(job.budget)}
             </span>
+            {job.deadline && (
+              <span className="flex items-center gap-1 font-medium text-red-500">
+                <CalendarClock className="h-3.5 w-3.5" />
+                Complete by {job.deadline}
+              </span>
+            )}
           </div>
         </div>
         {poster && (
@@ -73,7 +85,13 @@ function OpenJobCard({ job, onNeedProfile }) {
       {job.notes && <p className="mt-3 text-sm leading-relaxed text-slate-soft">{job.notes}</p>}
 
       <div className="mt-4">
-        {!currentUser.verified ? (
+        {currentUser.blacklisted ? (
+          <p className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-600">
+            <ShieldBan className="mt-0.5 h-4 w-4 shrink-0" />
+            Your account is blacklisted for missing a job deadline. Pay the
+            ₨{FINE_PKR.toLocaleString()} fine from your balance to unlock job requests.
+          </p>
+        ) : !currentUser.verified ? (
           gatePrompt ? (
             <div className="rounded-xl border border-gold-500/40 bg-gold-100/40 p-4">
               <p className="flex items-start gap-2 text-sm text-gold-600">
@@ -158,12 +176,18 @@ function OpenJobCard({ job, onNeedProfile }) {
 }
 
 function MyJobCard({ job, onChat }) {
-  const { currentUser, accounts, addPhoto, removePhoto } = useStore();
+  const { currentUser, accounts, addPhoto, removePhoto, fileComplaint } = useStore();
   const poster = accounts.find((a) => a.id === job.userId);
   const fileRef = useRef(null);
   const [caption, setCaption] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [complaining, setComplaining] = useState(false);
+  const [complaintText, setComplaintText] = useState("");
+
+  const daysLeft = job.deadline
+    ? Math.ceil((new Date(`${job.deadline}T23:59:59`).getTime() - Date.now()) / 86400000)
+    : null;
 
   async function onFile(e) {
     const file = e.target.files?.[0];
@@ -205,7 +229,27 @@ function MyJobCard({ job, onChat }) {
               <Wallet className="h-3.5 w-3.5 text-gold-600" />
               {usdPkr(job.budget)}
             </span>
+            <span className="flex items-center gap-1">
+              <Hash className="h-3.5 w-3.5 text-gold-600" />
+              {job.id}
+            </span>
           </div>
+          {job.status === "assigned" && daysLeft !== null && (
+            <p
+              className={`mt-2 flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${
+                daysLeft < 0
+                  ? "bg-red-50 text-red-600 ring-1 ring-red-300"
+                  : daysLeft <= 2
+                    ? "bg-gold-100 text-gold-600 ring-1 ring-gold-500/40"
+                    : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-700/30"
+              }`}
+            >
+              <CalendarClock className="h-3.5 w-3.5" />
+              {daysLeft < 0
+                ? `Deadline missed by ${Math.abs(daysLeft)} day${Math.abs(daysLeft) === 1 ? "" : "s"} — account at risk of blacklisting`
+                : `${daysLeft} day${daysLeft === 1 ? "" : "s"} left until the ${job.deadline} deadline`}
+            </p>
+          )}
         </div>
         <StatusBadge status={job.status} />
       </div>
@@ -292,7 +336,94 @@ function MyJobCard({ job, onChat }) {
           <p className="text-xs text-slate-soft">This job was completed without photo uploads.</p>
         )}
       </div>
+
+      {/* Report an issue */}
+      {!complaining ? (
+        <button
+          type="button"
+          onClick={() => setComplaining(true)}
+          className="mt-4 flex items-center gap-1.5 rounded-lg border border-emerald-900/15 px-4 py-2 text-xs font-medium text-slate-soft transition hover:border-red-300 hover:text-red-500"
+        >
+          <Flag className="h-3.5 w-3.5" />
+          Report an Issue
+        </button>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!complaintText.trim()) return;
+            fileComplaint(job.id, currentUser.id, complaintText.trim());
+            setComplaintText("");
+            setComplaining(false);
+          }}
+          className="mt-4 space-y-2.5 rounded-xl border border-red-200 bg-red-50/60 p-4"
+        >
+          <p className="text-xs font-semibold text-red-600">
+            Complaint for Job ID {job.id} — sent to XEVENTS support with the
+            archived chat log.
+          </p>
+          <textarea
+            rows={2}
+            value={complaintText}
+            onChange={(e) => setComplaintText(e.target.value)}
+            placeholder="Describe the issue…"
+            aria-label="Complaint details"
+            className={inputCls}
+            autoFocus
+          />
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-500"
+            >
+              Submit Complaint
+            </button>
+            <button
+              type="button"
+              onClick={() => setComplaining(false)}
+              className="rounded-lg border border-emerald-900/15 px-4 py-2 text-xs font-medium text-slate-soft"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
     </motion.article>
+  );
+}
+
+function BlacklistBanner() {
+  const { currentUser, payFine } = useStore();
+  const [error, setError] = useState("");
+  if (!currentUser.blacklisted) return null;
+  return (
+    <div className="rounded-2xl border border-red-300 bg-red-50 p-5">
+      <p className="flex items-start gap-2.5 text-sm leading-relaxed text-red-600">
+        <ShieldBan className="mt-0.5 h-5 w-5 shrink-0" />
+        <span>
+          <strong>Your account is blacklisted.</strong> You missed a job deadline, so
+          job requests are locked and your rating has been reduced. Pay the{" "}
+          ₨{FINE_PKR.toLocaleString()} (≈ ${FINE_USD}) fine from your balance to
+          restore your account.
+        </span>
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          const result = payFine(currentUser.id);
+          setError(result.ok ? "" : result.error);
+        }}
+        className="mt-3 flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-red-500"
+      >
+        <BadgeDollarSign className="h-4 w-4" />
+        Pay ₨{FINE_PKR.toLocaleString()} Fine &amp; Unlock Account
+      </button>
+      {error && (
+        <p role="alert" className="mt-2 text-xs font-medium text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -324,6 +455,8 @@ export default function WorkerDashboard() {
     <Shell roleLabel="Volunteer" tabs={tabs} active={tab} onTab={setTab}>
       {tab === "find" && (
         <div className="space-y-6">
+          <BlacklistBanner />
+          <WalletCard subtitle="Earnings are released here when families mark your jobs complete" />
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard icon={Search} label="Open jobs" value={openJobs.length} accent />
             <StatCard icon={Hourglass} label="My pending requests" value={myPending.length} />
@@ -354,6 +487,7 @@ export default function WorkerDashboard() {
 
       {tab === "mine" && (
         <div className="space-y-5">
+          <BlacklistBanner />
           {myJobs.length === 0 ? (
             <EmptyState
               icon={HandHeart}
