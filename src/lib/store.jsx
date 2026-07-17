@@ -20,11 +20,22 @@ import { PKR_RATE } from "./img.js";
  * jobs refund the user. Blacklist fines flow into platform fines.
  */
 
-const STORE_KEY = "xevents-store-v3";
+const STORE_KEY = "xevents-store-v4";
 const SESSION_KEY = "xevents-session-v1";
 
 export const FINE_PKR = 5000;
 export const FINE_USD = Math.round(FINE_PKR / PKR_RATE); // ≈ $18
+
+/* Platform service fee deducted from the worker's payment on completion */
+export const COMMISSION_PCT = 15;
+
+export function commissionOf(budget) {
+  return Math.round((budget * COMMISSION_PCT) / 100);
+}
+
+export function workerShareOf(budget) {
+  return budget - commissionOf(budget);
+}
 
 export const SERVICES = [
   "Grave Care & Restoration",
@@ -116,6 +127,7 @@ function buildSeed() {
         skills: ["Grave restoration", "Stone polishing", "Janaza coordination"],
         joined: now - 150 * day,
         verified: true,
+        acceptedTermsAt: now - 150 * day,
         balance: 150,
         blacklisted: false,
         penalties: 0,
@@ -169,7 +181,8 @@ function buildSeed() {
         skills: ["Floral tributes", "Khatam catering", "Photography"],
         joined: now - 110 * day,
         verified: true,
-        balance: 290,
+        acceptedTermsAt: now - 110 * day,
+        balance: 260, // includes j3 payout of $170 ($200 minus 15% fee)
         blacklisted: false,
         penalties: 0,
         ratings: [{ jobId: "j3", stars: 5 }],
@@ -194,6 +207,7 @@ function buildSeed() {
         skills: ["Event coordination", "Live streaming"],
         joined: now - 20 * day,
         verified: false,
+        acceptedTermsAt: null,
         balance: 0,
         blacklisted: false,
         penalties: 0,
@@ -344,6 +358,7 @@ function buildSeed() {
     platform: {
       escrow: 470, // j1 (120) + j2 (350) held
       fines: 0,
+      commission: 30, // 15% of the completed j3 ($200)
     },
   };
 }
@@ -501,6 +516,7 @@ export function StoreProvider({ children }) {
                 blacklisted: false,
                 penalties: 0,
                 ratings: [],
+                acceptedTermsAt: null,
                 profileSubmitted: false,
                 dob: "",
                 fatherName: "",
@@ -619,11 +635,15 @@ export function StoreProvider({ children }) {
         }));
       },
 
-      /* Completion releases the escrowed budget to the worker and closes chat */
+      /*
+       * Completion releases escrow: the worker receives the budget minus
+       * the platform's service fee; the fee lands in platform commission.
+       */
       completeJob(jobId) {
         setState((s) => {
           const job = s.jobs.find((j) => j.id === jobId);
           if (!job || job.status !== "assigned") return s;
+          const fee = commissionOf(job.budget);
           return {
             ...s,
             jobs: s.jobs.map((j) =>
@@ -633,10 +653,14 @@ export function StoreProvider({ children }) {
             ),
             accounts: s.accounts.map((a) =>
               a.id === job.workerId
-                ? { ...a, balance: a.balance + job.budget }
+                ? { ...a, balance: a.balance + (job.budget - fee) }
                 : a
             ),
-            platform: { ...s.platform, escrow: s.platform.escrow - job.budget },
+            platform: {
+              ...s.platform,
+              escrow: s.platform.escrow - job.budget,
+              commission: s.platform.commission + fee,
+            },
           };
         });
       },

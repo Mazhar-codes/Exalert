@@ -197,8 +197,9 @@ export default function AdminDashboard() {
             <h2 className="mb-4 font-serif text-xl font-semibold text-emerald-900">
               Platform finances &amp; safety
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
               <StatCard icon={Landmark} label="Escrow held" value={usdPkr(platform.escrow)} accent />
+              <StatCard icon={BadgeDollarSign} label="Commission earned" value={usdPkr(platform.commission)} accent />
               <StatCard icon={BadgeDollarSign} label="Fines collected" value={usdPkr(platform.fines)} />
               <StatCard icon={ShieldBan} label="Blacklisted workers" value={blacklistedCount} />
               <StatCard icon={CalendarClock} label="Expired jobs" value={jobs.filter((j) => j.status === "expired").length} />
@@ -385,6 +386,7 @@ export default function AdminDashboard() {
                               <p><span className="text-slate-soft">Phone:</span> <span className="font-medium text-emerald-900">{w.phone || "—"}</span></p>
                               <p><span className="text-slate-soft">Bio:</span> <span className="font-medium text-emerald-900">{w.bio || "—"}</span></p>
                               <p><span className="text-slate-soft">Blacklist strikes:</span> <span className="font-medium text-emerald-900">{w.penalties || 0}</span></p>
+                              <p><span className="text-slate-soft">Terms accepted:</span> <span className="font-medium text-emerald-900">{w.acceptedTermsAt ? formatDate(w.acceptedTermsAt) : "Not yet"}</span></p>
                             </div>
                             <div className="space-y-4">
                               <div>

@@ -12,9 +12,16 @@ import {
   Save,
   X,
 } from "lucide-react";
-import { useStore, ratingOf } from "../lib/store.jsx";
+import { motion } from "framer-motion";
+import {
+  useStore,
+  ratingOf,
+  COMMISSION_PCT,
+  FINE_PKR,
+} from "../lib/store.jsx";
 import { inputCls, labelCls, Stars, BlacklistBadge } from "../components/dashboard/bits.jsx";
 import { fileToDataUrl } from "../lib/img.js";
+import { ScrollText, CheckSquare } from "lucide-react";
 
 const MAX_SECONDS = 60;
 
@@ -226,6 +233,118 @@ function VideoRecorder({ value, onChange }) {
   );
 }
 
+/* ── Volunteer Terms & Conditions ─────────────────────────────────── */
+const TERMS = [
+  {
+    title: "1. Truthful identity",
+    body: `All details you provide — name, father's name, date of birth, address, CNIC images, and your video introduction — must be genuine and belong to you. Submitting another person's identity or forged documents leads to permanent removal from XEVENTS and may be reported to the authorities.`,
+  },
+  {
+    title: "2. Dignity and conduct",
+    body: `You are serving families at their most vulnerable moments. Every grave, ceremony, and conversation must be treated with the utmost respect, in line with religious and cultural traditions. Disrespectful conduct at any resting place or toward any family is grounds for immediate blacklisting without refund of pending payments.`,
+  },
+  {
+    title: `3. Platform service fee (${COMMISSION_PCT}%)`,
+    body: `XEVENTS retains a ${COMMISSION_PCT}% service fee from every job payment. When a family marks your job complete, you receive ${100 - COMMISSION_PCT}% of the agreed budget in your XEVENTS balance. This fee funds identity verification, payment protection, dispute resolution, and the platform itself. Example: on a $100 job you receive $85.`,
+  },
+  {
+    title: "4. Deadlines and blacklisting",
+    body: `When a family approves your request, your completion clock starts. If you do not complete the job by its deadline, your account is automatically blacklisted, a 1-star penalty is applied to your rating, and a fine of ₨${FINE_PKR.toLocaleString()} must be paid from your balance to restore your account. Repeated strikes may lead to permanent removal.`,
+  },
+  {
+    title: "5. Proof of work",
+    body: `You must upload clear, genuine, unedited photos of your work taken at the actual location. Fake, reused, or misleading photos are treated as fraud. Families and XEVENTS support rely on this proof to release your payment.`,
+  },
+  {
+    title: "6. Payments through XEVENTS only",
+    body: `All payments flow through the XEVENTS balance system. Asking families for direct cash, bank transfer, or off-platform payment is strictly prohibited and results in immediate blacklisting. Your earnings are released to your balance when the family confirms completion.`,
+  },
+  {
+    title: "7. Chat conduct and archiving",
+    body: `Job conversations close when a job is completed, and every chat log is archived and available to XEVENTS support for dispute and complaint resolution. Do not share personal contact details to move communication off-platform.`,
+  },
+  {
+    title: "8. Privacy of families",
+    body: `Names of the deceased, grave locations, family details, photos, and ceremony recordings are strictly confidential. Sharing them anywhere outside the platform without the family's written consent is prohibited.`,
+  },
+  {
+    title: "9. Account review",
+    body: `XEVENTS may review, suspend, or remove volunteer accounts at its discretion to protect families, including where complaints, fraudulent proof, or conduct issues arise. Verification may be re-checked at any time.`,
+  },
+];
+
+function TermsModal({ onAgree, onCancel }) {
+  const [checked, setChecked] = useState(false);
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-emerald-950/60 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Volunteer terms and conditions"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 30, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-gold-500/30 bg-ivory shadow-lift-lg"
+      >
+        <div className="flex items-center gap-3 border-b border-emerald-900/10 bg-emerald-950 px-6 py-5 text-ivory">
+          <ScrollText className="h-5 w-5 text-gold-400" />
+          <div>
+            <h2 className="font-serif text-lg font-semibold">
+              Volunteer Terms &amp; Conditions
+            </h2>
+            <p className="text-xs text-ivory/60">
+              Please read carefully before submitting your verification profile
+            </p>
+          </div>
+        </div>
+
+        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+          {TERMS.map((t) => (
+            <section key={t.title}>
+              <h3 className="mb-1 text-sm font-semibold text-emerald-900">{t.title}</h3>
+              <p className="text-xs leading-relaxed text-slate-soft">{t.body}</p>
+            </section>
+          ))}
+        </div>
+
+        <div className="border-t border-emerald-900/10 bg-ivory-dim px-6 py-4">
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-ink">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => setChecked(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-emerald-900"
+            />
+            I have read and agree to the Volunteer Terms &amp; Conditions,
+            including the {COMMISSION_PCT}% platform service fee on every payment
+            and the deadline, blacklisting, and fine policy.
+          </label>
+          <div className="mt-3.5 flex gap-2">
+            <button
+              type="button"
+              disabled={!checked}
+              onClick={onAgree}
+              className="flex items-center gap-1.5 rounded-xl bg-emerald-900 px-5 py-2.5 text-xs font-bold text-ivory transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <CheckSquare className="h-4 w-4 text-gold-400" />
+              Agree &amp; Submit for Verification
+            </button>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="rounded-xl border border-emerald-900/15 px-5 py-2.5 text-xs font-medium text-slate-soft transition hover:border-emerald-900/30"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 /* ── Profile & verification tab ───────────────────────────────────── */
 export default function WorkerProfile() {
   const { currentUser, updateProfile } = useStore();
@@ -240,6 +359,7 @@ export default function WorkerProfile() {
   });
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
 
   function set(field) {
     return (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -261,7 +381,18 @@ export default function WorkerProfile() {
       return;
     }
     setError("");
-    updateProfile(currentUser.id, form);
+    if (currentUser.acceptedTermsAt) {
+      // Terms already accepted on a previous submission — just update
+      updateProfile(currentUser.id, form);
+      setSaved(true);
+    } else {
+      setShowTerms(true);
+    }
+  }
+
+  function agreeAndSubmit() {
+    updateProfile(currentUser.id, { ...form, acceptedTermsAt: Date.now() });
+    setShowTerms(false);
     setSaved(true);
   }
 
@@ -388,7 +519,18 @@ export default function WorkerProfile() {
           <Save className="h-4 w-4 text-gold-400" />
           {status === "incomplete" ? "Submit for Verification" : "Update Profile"}
         </button>
+        {status === "incomplete" && (
+          <p className="text-xs text-slate-soft">
+            You'll be shown the Volunteer Terms &amp; Conditions — including the{" "}
+            {COMMISSION_PCT}% platform service fee — to accept before your profile
+            is submitted.
+          </p>
+        )}
       </form>
+
+      {showTerms && (
+        <TermsModal onAgree={agreeAndSubmit} onCancel={() => setShowTerms(false)} />
+      )}
     </div>
   );
 }

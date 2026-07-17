@@ -21,7 +21,13 @@ import {
   CalendarClock,
   BadgeDollarSign,
 } from "lucide-react";
-import { useStore, FINE_PKR, FINE_USD } from "../lib/store.jsx";
+import {
+  useStore,
+  FINE_PKR,
+  FINE_USD,
+  COMMISSION_PCT,
+  workerShareOf,
+} from "../lib/store.jsx";
 import Shell from "../components/dashboard/Shell.jsx";
 import ChatPanel from "../components/ChatPanel.jsx";
 import {
@@ -73,6 +79,10 @@ function OpenJobCard({ job, onNeedProfile }) {
               </span>
             )}
           </div>
+          <p className="mt-1.5 text-[11px] font-medium text-emerald-700">
+            You receive {usdPkr(workerShareOf(job.budget))} after the{" "}
+            {COMMISSION_PCT}% platform fee
+          </p>
         </div>
         {poster && (
           <div className="flex items-center gap-2 text-xs text-slate-soft">
@@ -234,6 +244,11 @@ function MyJobCard({ job, onChat }) {
               {job.id}
             </span>
           </div>
+          <p className="mt-1.5 text-[11px] font-medium text-emerald-700">
+            {job.status === "completed"
+              ? `Paid out: ${usdPkr(workerShareOf(job.budget))} (after ${COMMISSION_PCT}% platform fee)`
+              : `On completion you receive ${usdPkr(workerShareOf(job.budget))} (after ${COMMISSION_PCT}% platform fee)`}
+          </p>
           {job.status === "assigned" && daysLeft !== null && (
             <p
               className={`mt-2 flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${
