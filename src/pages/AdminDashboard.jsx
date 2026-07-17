@@ -11,6 +11,9 @@ import {
   Camera,
   Download,
   MessageSquareText,
+  IdCard,
+  Video,
+  Hourglass,
 } from "lucide-react";
 import { useStore } from "../lib/store.jsx";
 import Shell from "../components/dashboard/Shell.jsx";
@@ -52,6 +55,7 @@ export default function AdminDashboard() {
   const { accounts, jobs, messages, toggleVerified } = useStore();
   const [tab, setTab] = useState("overview");
   const [expandedJob, setExpandedJob] = useState(null);
+  const [expandedWorker, setExpandedWorker] = useState(null);
 
   const users = useMemo(() => accounts.filter((a) => a.role === "user"), [accounts]);
   const workers = useMemo(() => accounts.filter((a) => a.role === "worker"), [accounts]);
@@ -173,12 +177,14 @@ export default function AdminDashboard() {
               <th className={th}>Jobs taken</th>
               <th className={th}>Completed</th>
               <th className={th}>Verification</th>
+              <th className={th}><span className="sr-only">Expand</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-emerald-900/5">
             {workers.map((w) => {
               const theirJobs = jobsByWorker(w.id);
-              return (
+              const expanded = expandedWorker === w.id;
+              return [
                 <tr key={w.id} className="transition hover:bg-emerald-50/50">
                   <td className={td}><PersonCell account={w} /></td>
                   <td className={td}>{w.city}, {w.country}</td>
@@ -188,28 +194,102 @@ export default function AdminDashboard() {
                   <td className={`${td} font-semibold`}>{theirJobs.length}</td>
                   <td className={td}>{theirJobs.filter((j) => j.status === "completed").length}</td>
                   <td className={td}>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleVerified(w.id)}
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ring-1 transition ${
+                          w.verified
+                            ? "bg-emerald-50 text-emerald-700 ring-emerald-700/30 hover:bg-emerald-100"
+                            : "bg-gold-100 text-gold-600 ring-gold-500/40 hover:bg-gold-300/40"
+                        }`}
+                      >
+                        {w.verified ? (
+                          <>
+                            <BadgeCheck className="h-3.5 w-3.5" /> Verified
+                          </>
+                        ) : (
+                          <>
+                            <ShieldOff className="h-3.5 w-3.5" /> Verify now
+                          </>
+                        )}
+                      </button>
+                      {!w.verified && w.profileSubmitted && (
+                        <span className="flex items-center gap-1 rounded-full bg-gold-100 px-2 py-0.5 text-[10px] font-semibold text-gold-600 ring-1 ring-gold-500/40">
+                          <Hourglass className="h-3 w-3" />
+                          Awaiting review
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className={td}>
                     <button
                       type="button"
-                      onClick={() => toggleVerified(w.id)}
-                      className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ring-1 transition ${
-                        w.verified
-                          ? "bg-emerald-50 text-emerald-700 ring-emerald-700/30 hover:bg-emerald-100"
-                          : "bg-gold-100 text-gold-600 ring-gold-500/40 hover:bg-gold-300/40"
-                      }`}
+                      onClick={() => setExpandedWorker(expanded ? null : w.id)}
+                      aria-expanded={expanded}
+                      aria-label={`${expanded ? "Collapse" : "Expand"} profile documents for ${w.name}`}
+                      className="rounded-lg border border-emerald-900/15 p-1.5 text-emerald-900 transition hover:border-gold-500"
                     >
-                      {w.verified ? (
-                        <>
-                          <BadgeCheck className="h-3.5 w-3.5" /> Verified
-                        </>
-                      ) : (
-                        <>
-                          <ShieldOff className="h-3.5 w-3.5" /> Verify now
-                        </>
-                      )}
+                      <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} />
                     </button>
                   </td>
-                </tr>
-              );
+                </tr>,
+                expanded && (
+                  <tr key={`${w.id}-detail`} className="bg-ivory-dim/60">
+                    <td colSpan={7} className="px-6 py-5">
+                      {!w.profileSubmitted ? (
+                        <p className="text-sm text-slate-soft">
+                          This volunteer has not submitted their verification profile yet.
+                        </p>
+                      ) : (
+                        <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+                          <div className="space-y-2.5 text-sm">
+                            <p className="mb-1 text-[11px] font-semibold tracking-wider text-slate-soft uppercase">
+                              Identity details
+                            </p>
+                            <p><span className="text-slate-soft">Father's name:</span> <span className="font-medium text-emerald-900">{w.fatherName || "—"}</span></p>
+                            <p><span className="text-slate-soft">Date of birth:</span> <span className="font-medium text-emerald-900">{w.dob || "—"}</span></p>
+                            <p><span className="text-slate-soft">Address:</span> <span className="font-medium text-emerald-900">{w.address || "—"}</span></p>
+                            <p><span className="text-slate-soft">Phone:</span> <span className="font-medium text-emerald-900">{w.phone || "—"}</span></p>
+                            <p><span className="text-slate-soft">Bio:</span> <span className="font-medium text-emerald-900">{w.bio || "—"}</span></p>
+                          </div>
+                          <div className="space-y-4">
+                            <div>
+                              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-slate-soft uppercase">
+                                <IdCard className="h-3.5 w-3.5" />
+                                CNIC documents
+                              </p>
+                              <div className="grid max-w-md grid-cols-2 gap-3">
+                                {w.cnicFront ? (
+                                  <img src={w.cnicFront} alt={`${w.name} CNIC front`} className="aspect-[8/5] w-full rounded-lg border border-emerald-900/10 object-cover" />
+                                ) : (
+                                  <p className="flex aspect-[8/5] items-center justify-center rounded-lg border border-dashed border-emerald-900/20 text-xs text-slate-soft">Front missing</p>
+                                )}
+                                {w.cnicBack ? (
+                                  <img src={w.cnicBack} alt={`${w.name} CNIC back`} className="aspect-[8/5] w-full rounded-lg border border-emerald-900/10 object-cover" />
+                                ) : (
+                                  <p className="flex aspect-[8/5] items-center justify-center rounded-lg border border-dashed border-emerald-900/20 text-xs text-slate-soft">Back missing</p>
+                                )}
+                              </div>
+                            </div>
+                            <div>
+                              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-slate-soft uppercase">
+                                <Video className="h-3.5 w-3.5" />
+                                Video introduction
+                              </p>
+                              {w.introVideo ? (
+                                <video src={w.introVideo} controls playsInline className="aspect-video w-full max-w-md rounded-lg border border-emerald-900/10 bg-slate-ink object-contain" />
+                              ) : (
+                                <p className="text-xs text-slate-soft">No video submitted.</p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ),
+              ];
             })}
           </tbody>
         </TableCard>

@@ -14,7 +14,7 @@ import {
  * for API calls.
  */
 
-const STORE_KEY = "xevents-store-v1";
+const STORE_KEY = "xevents-store-v2";
 const SESSION_KEY = "xevents-session-v1";
 
 export const SERVICES = [
@@ -88,6 +88,13 @@ function buildSeed() {
         skills: ["Grave restoration", "Stone polishing", "Janaza coordination"],
         joined: now - 150 * day,
         verified: true,
+        profileSubmitted: true,
+        dob: "1988-04-12",
+        fatherName: "Ghulam Hussain",
+        address: "House 42, Block C, Gulshan-e-Iqbal, Karachi",
+        cnicFront: svgPhoto("CNIC — Front"),
+        cnicBack: svgPhoto("CNIC — Back"),
+        introVideo: null,
       },
       {
         id: "u2",
@@ -128,6 +135,13 @@ function buildSeed() {
         skills: ["Floral tributes", "Khatam catering", "Photography"],
         joined: now - 110 * day,
         verified: true,
+        profileSubmitted: true,
+        dob: "1992-09-03",
+        fatherName: "Abdul Shah",
+        address: "Street 8, Model Town, Lahore",
+        cnicFront: svgPhoto("CNIC — Front"),
+        cnicBack: svgPhoto("CNIC — Back"),
+        introVideo: null,
       },
       {
         id: "w3",
@@ -142,6 +156,13 @@ function buildSeed() {
         skills: ["Event coordination", "Live streaming"],
         joined: now - 20 * day,
         verified: false,
+        profileSubmitted: false,
+        dob: "",
+        fatherName: "",
+        address: "",
+        cnicFront: null,
+        cnicBack: null,
+        introVideo: null,
       },
     ],
     jobs: [
@@ -474,6 +495,15 @@ export function StoreProvider({ children }) {
         const msg = { id: uid("msg"), jobId, senderId, text, ts: Date.now() };
         setState((s) => ({ ...s, messages: [...s.messages, msg] }));
         return msg;
+      },
+
+      updateProfile(accountId, fields) {
+        setState((s) => ({
+          ...s,
+          accounts: s.accounts.map((a) =>
+            a.id === accountId ? { ...a, ...fields, profileSubmitted: true } : a
+          ),
+        }));
       },
 
       toggleVerified(accountId) {

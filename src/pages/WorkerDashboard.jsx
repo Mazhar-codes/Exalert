@@ -13,6 +13,8 @@ import {
   Hourglass,
   Send,
   X,
+  UserRound,
+  ShieldAlert,
 } from "lucide-react";
 import { useStore } from "../lib/store.jsx";
 import Shell from "../components/dashboard/Shell.jsx";
@@ -25,12 +27,14 @@ import {
   inputCls,
 } from "../components/dashboard/bits.jsx";
 import { fileToDataUrl, usdPkr } from "../lib/img.js";
+import WorkerProfile from "./WorkerProfile.jsx";
 
-function OpenJobCard({ job }) {
+function OpenJobCard({ job, onNeedProfile }) {
   const { currentUser, accounts, requestJob } = useStore();
   const poster = accounts.find((a) => a.id === job.userId);
   const myRequest = job.requests.find((r) => r.workerId === currentUser.id);
   const [composing, setComposing] = useState(false);
+  const [gatePrompt, setGatePrompt] = useState(false);
   const [message, setMessage] = useState("");
 
   return (
@@ -69,7 +73,37 @@ function OpenJobCard({ job }) {
       {job.notes && <p className="mt-3 text-sm leading-relaxed text-slate-soft">{job.notes}</p>}
 
       <div className="mt-4">
-        {myRequest ? (
+        {!currentUser.verified ? (
+          gatePrompt ? (
+            <div className="rounded-xl border border-gold-500/40 bg-gold-100/40 p-4">
+              <p className="flex items-start gap-2 text-sm text-gold-600">
+                <ShieldAlert className="mt-0.5 h-4.5 w-4.5 shrink-0" />
+                {currentUser.profileSubmitted
+                  ? "Your profile is under review. You can request jobs as soon as an admin approves your verification."
+                  : "Only verified volunteers can request jobs. Complete your profile — CNIC photos, personal details, and a short video introduction — then wait for approval."}
+              </p>
+              {!currentUser.profileSubmitted && (
+                <button
+                  type="button"
+                  onClick={onNeedProfile}
+                  className="mt-3 flex items-center gap-1.5 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-semibold text-ivory transition hover:bg-emerald-800"
+                >
+                  <UserRound className="h-3.5 w-3.5 text-gold-400" />
+                  Complete My Profile
+                </button>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setGatePrompt(true)}
+              className="flex items-center gap-1.5 rounded-lg bg-emerald-900 px-4 py-2.5 text-xs font-semibold text-ivory transition hover:bg-emerald-800 hover:shadow-gold-glow"
+            >
+              <HandHeart className="h-4 w-4 text-gold-400" />
+              Request This Job
+            </button>
+          )
+        ) : myRequest ? (
           <p className="flex w-fit items-center gap-2 rounded-xl bg-gold-100/60 px-4 py-2.5 text-xs font-semibold text-gold-600">
             <Hourglass className="h-4 w-4" />
             Request sent — waiting for the family to approve
@@ -283,6 +317,7 @@ export default function WorkerDashboard() {
   const tabs = [
     { id: "find", label: "Find Jobs", icon: Search, badge: openJobs.length },
     { id: "mine", label: "My Jobs", icon: HandHeart, badge: myJobs.filter((j) => j.status === "assigned").length },
+    { id: "profile", label: "My Profile", icon: UserRound, badge: currentUser.verified ? 0 : 1 },
   ];
 
   return (
@@ -308,12 +343,14 @@ export default function WorkerDashboard() {
           ) : (
             <div className="space-y-5">
               {openJobs.map((job) => (
-                <OpenJobCard key={job.id} job={job} />
+                <OpenJobCard key={job.id} job={job} onNeedProfile={() => setTab("profile")} />
               ))}
             </div>
           )}
         </div>
       )}
+
+      {tab === "profile" && <WorkerProfile />}
 
       {tab === "mine" && (
         <div className="space-y-5">
