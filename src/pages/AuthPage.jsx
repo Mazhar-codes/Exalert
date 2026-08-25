@@ -93,7 +93,7 @@ export default function AuthPage() {
           <div className="mb-7 flex flex-col items-center text-center">
             <Logo className="h-12 w-12" />
             <h1 className="mt-3 font-serif text-3xl font-semibold tracking-[0.14em] text-ivory">
-              XEVENTS
+              EX-ALERTBOOK
             </h1>
             <p className="font-serif text-sm text-gold-400 italic">A Glimmer of Hope</p>
           </div>

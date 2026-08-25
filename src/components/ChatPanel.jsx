@@ -84,7 +84,7 @@ export default function ChatPanel({ job, onClose }) {
           <p className="mx-auto flex w-fit items-center gap-1.5 rounded-full bg-emerald-900/5 px-3 py-1.5 text-[11px] text-slate-soft">
             <ShieldCheck className="h-3.5 w-3.5 text-gold-600" />
             This conversation is private to you, {other?.name?.split(" ")[0]}, and
-            XEVENTS support.
+            EX-ALERTBOOK support.
           </p>
           {thread.map((m) => {
             const mine = m.senderId === currentUser.id;
@@ -121,7 +121,7 @@ export default function ChatPanel({ job, onClose }) {
           <p className="flex items-center gap-2.5 border-t border-emerald-900/10 bg-ivory-dim px-5 py-4 text-xs leading-relaxed text-slate-soft">
             <Archive className="h-4.5 w-4.5 shrink-0 text-gold-600" />
             This job is completed, so the conversation is closed. The full chat log
-            is archived with XEVENTS support under Job ID{" "}
+            is archived with EX-ALERTBOOK support under Job ID{" "}
             <span className="font-semibold text-emerald-900">{job.id}</span> — quote
             it if you need to raise a complaint.
           </p>

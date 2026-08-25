@@ -8,7 +8,7 @@ import {
 import { PKR_RATE } from "./img.js";
 
 /*
- * Mock data layer for the XEVENTS MVP.
+ * Mock data layer for the EX-ALERTBOOK MVP.
  * Everything persists to localStorage so the demo survives reloads and
  * syncs across tabs. When the real backend arrives, this file is the
  * single seam to replace: keep the action signatures, swap the internals
@@ -20,8 +20,8 @@ import { PKR_RATE } from "./img.js";
  * jobs refund the user. Blacklist fines flow into platform fines.
  */
 
-const STORE_KEY = "xevents-store-v4";
-const SESSION_KEY = "xevents-session-v1";
+const STORE_KEY = "ex-alertbook-store-v5";
+const SESSION_KEY = "ex-alertbook-session-v1";
 
 export const FINE_PKR = 5000;
 export const FINE_USD = Math.round(FINE_PKR / PKR_RATE); // ≈ $18
@@ -47,6 +47,111 @@ export const SERVICES = [
   "Live Streaming & Virtual Memorial",
 ];
 
+/* ── Grave (Qabr) selection: cemeteries with sector/block layout ──────── */
+export const CEMETERIES = [
+  {
+    id: "garden-city",
+    name: "Garden City Cemetery",
+    city: "Karachi",
+    sectors: ["Sector A", "Sector B", "Sector C", "Sector D"],
+  },
+  {
+    id: "eternal-rest",
+    name: "Eternal Rest Memorial Park",
+    city: "Lahore",
+    sectors: ["Block 1", "Block 2", "Block 3"],
+  },
+  {
+    id: "hillside",
+    name: "Hillside Graveyard",
+    city: "Islamabad",
+    sectors: ["North Block", "South Block"],
+  },
+  {
+    id: "riverside",
+    name: "Riverside Burial Grounds",
+    city: "Mirpur, AJK",
+    sectors: ["Sector 1", "Sector 2"],
+  },
+  { id: "other", name: "Other — not listed", city: "", sectors: [] },
+];
+
+/* ── Janazah (funeral prayer) booking: seeded mosques by city ─────────── */
+export const MOSQUES = [
+  { id: "masjid-e-noor-khi", name: "Masjid-e-Noor", city: "Karachi" },
+  { id: "jamia-masjid-khi", name: "Jamia Masjid Sultan", city: "Karachi" },
+  { id: "badshahi-masjid-lhr", name: "Badshahi Masjid", city: "Lahore" },
+  { id: "masjid-al-hidayah-lhr", name: "Masjid Al-Hidayah", city: "Lahore" },
+  { id: "faisal-masjid-isb", name: "Faisal Mosque", city: "Islamabad" },
+  { id: "masjid-e-ayesha-isb", name: "Masjid-e-Ayesha", city: "Islamabad" },
+  { id: "other", name: "Other — not listed", city: "" },
+];
+
+/* ── Grave construction & materials add-ons ───────────────────────────── */
+export const CONSTRUCTION_OPTIONS = [
+  { id: "brick", name: "Brick Covering", price: 40 },
+  { id: "marble", name: "Marble Covering", price: 120 },
+  { id: "stone", name: "Stone Covering", price: 90 },
+  { id: "nameplate", name: "Name Plate / Inscription", price: 25 },
+];
+
+/* ── Kafan (shroud) & qabar chadar (grave sheet) options ──────────────── */
+export const KAFAN_OPTIONS = [
+  { id: "none", name: "Not needed", price: 0 },
+  { id: "standard", name: "Standard Cotton Kafan", price: 15 },
+  { id: "premium", name: "Premium White Cotton Kafan", price: 30 },
+  { id: "embroidered", name: "Embroidered Kafan", price: 50 },
+];
+
+export const QABAR_CHADAR_OPTIONS = [
+  { id: "none", name: "Not needed", price: 0 },
+  { id: "plain-green", name: "Plain Green Chadar", price: 10 },
+  { id: "floral-green", name: "Floral Green Chadar", price: 18 },
+  { id: "velvet", name: "Velvet Chadar", price: 28 },
+];
+
+/* ── Memorial add-on products (flowers, wreaths, etc.) ────────────────── */
+export const MEMORIAL_PRODUCTS = [
+  { id: "rose-bouquet", name: "Rose Bouquet", price: 12, category: "Flowers" },
+  { id: "floral-wreath", name: "Floral Wreath", price: 22, category: "Flowers" },
+  { id: "friday-flowers", name: "Weekly Friday Flowers (per visit)", price: 8, category: "Flowers" },
+  { id: "quran-booklet", name: "Quran Recitation Booklet (Yaseen/Tabarak set)", price: 6, category: "Prayer" },
+  { id: "candles", name: "Memorial Candles (set of 6)", price: 9, category: "Prayer" },
+];
+
+/* ── Next-of-kin relation options ─────────────────────────────────────── */
+export const RELATIONS = ["Spouse", "Child", "Parent", "Sibling", "Other relative"];
+
+/* ── Worker specialty / service-provider type ─────────────────────────── */
+export const SERVICE_PROVIDER_TYPES = [
+  "General Volunteer",
+  "Ambulance & Transport",
+  "Florist",
+  "Mason / Construction",
+  "Kafan & Shroud Provider",
+  "Janazah Coordinator",
+];
+
+/* ── Emergency transport: real Pakistani emergency lines ──────────────── */
+export const EMERGENCY_NUMBERS = [
+  { label: "Edhi Ambulance", number: "115" },
+  { label: "Rescue 1122", number: "1122" },
+];
+
+export function addOnsTotalOf({ construction = [], kafan, qabarChadar, products = [] } = {}) {
+  const constructionSum = construction.reduce((sum, id) => {
+    const opt = CONSTRUCTION_OPTIONS.find((o) => o.id === id);
+    return sum + (opt ? opt.price : 0);
+  }, 0);
+  const kafanPrice = KAFAN_OPTIONS.find((o) => o.id === kafan)?.price || 0;
+  const chadarPrice = QABAR_CHADAR_OPTIONS.find((o) => o.id === qabarChadar)?.price || 0;
+  const productsSum = products.reduce((sum, p) => {
+    const item = MEMORIAL_PRODUCTS.find((m) => m.id === p.id);
+    return sum + (item ? item.price * (p.qty || 0) : 0);
+  }, 0);
+  return constructionSum + kafanPrice + chadarPrice + productsSum;
+}
+
 export const JOB_STATUS = {
   open: { label: "Open", tone: "gold" },
   assigned: { label: "In Progress", tone: "emerald" },
@@ -55,9 +160,9 @@ export const JOB_STATUS = {
 };
 
 export const DEMO_CREDENTIALS = [
-  { role: "admin", email: "admin@xevents.com", password: "admin123" },
-  { role: "user", email: "user@xevents.com", password: "user123" },
-  { role: "worker", email: "worker@xevents.com", password: "worker123" },
+  { role: "admin", email: "admin@ex-alertbook.com", password: "admin123" },
+  { role: "user", email: "user@ex-alertbook.com", password: "user123" },
+  { role: "worker", email: "worker@ex-alertbook.com", password: "worker123" },
 ];
 
 export function ratingOf(worker) {
@@ -90,7 +195,7 @@ function buildSeed() {
         id: "a1",
         role: "admin",
         name: "Mazhar Ali",
-        email: "admin@xevents.com",
+        email: "admin@ex-alertbook.com",
         password: "admin123",
         city: "Karachi",
         country: "Pakistan",
@@ -104,7 +209,7 @@ function buildSeed() {
         id: "u1",
         role: "user",
         name: "Ayesha Rahman",
-        email: "user@xevents.com",
+        email: "user@ex-alertbook.com",
         password: "user123",
         city: "Manchester",
         country: "United Kingdom",
@@ -118,7 +223,7 @@ function buildSeed() {
         id: "w1",
         role: "worker",
         name: "Bilal Hussain",
-        email: "worker@xevents.com",
+        email: "worker@ex-alertbook.com",
         password: "worker123",
         city: "Karachi",
         country: "Pakistan",
@@ -139,6 +244,9 @@ function buildSeed() {
         cnicFront: svgPhoto("CNIC — Front"),
         cnicBack: svgPhoto("CNIC — Back"),
         introVideo: null,
+        serviceType: "Mason / Construction",
+        serviceDescription:
+          "Grave restoration, stone polishing, and marble/brick covering work across Karachi cemeteries.",
       },
       {
         id: "u2",
@@ -193,6 +301,9 @@ function buildSeed() {
         cnicFront: svgPhoto("CNIC — Front"),
         cnicBack: svgPhoto("CNIC — Back"),
         introVideo: null,
+        serviceType: "Florist",
+        serviceDescription:
+          "Floral tributes, wreaths, and khatam catering arrangements in Lahore.",
       },
       {
         id: "w3",
@@ -219,6 +330,8 @@ function buildSeed() {
         cnicFront: null,
         cnicBack: null,
         introVideo: null,
+        serviceType: "",
+        serviceDescription: "",
       },
     ],
     jobs: [
@@ -360,6 +473,20 @@ function buildSeed() {
       fines: 0,
       commission: 30, // 15% of the completed j3 ($200)
     },
+    transportRequests: [
+      {
+        id: "tr1",
+        userId: "u2",
+        pickup: "services-hospital-lhr",
+        drop: "eternal-rest",
+        contactPhone: "+1 713 555 0144",
+        notes: "Transfer after passing at the hospital, family arriving within the hour.",
+        distanceKm: 6.4,
+        etaMin: 10,
+        status: "acknowledged",
+        createdAt: now - 6 * day,
+      },
+    ],
   };
 }
 
@@ -382,9 +509,10 @@ function sweep(s) {
     if (!j.deadline) return j;
     if (j.status === "open" && now > endOfDay(j.deadline)) {
       changed = true;
-      platform.escrow -= j.budget;
+      const refund = j.budget + (j.addOnsTotal || 0);
+      platform.escrow -= refund;
       accounts = accounts.map((a) =>
-        a.id === j.userId ? { ...a, balance: a.balance + j.budget } : a
+        a.id === j.userId ? { ...a, balance: a.balance + refund } : a
       );
       return { ...j, status: "expired" };
     }
@@ -478,6 +606,7 @@ export function StoreProvider({ children }) {
       messages: state.messages,
       complaints: state.complaints,
       platform: state.platform,
+      transportRequests: state.transportRequests,
       currentUser: currentUser || null,
 
       login(email, password) {
@@ -524,6 +653,8 @@ export function StoreProvider({ children }) {
                 cnicFront: null,
                 cnicBack: null,
                 introVideo: null,
+                serviceType: "",
+                serviceDescription: "",
               }
             : {}),
         };
@@ -551,16 +682,25 @@ export function StoreProvider({ children }) {
         const user = state.accounts.find((a) => a.id === userId);
         if (budget <= 0)
           return { ok: false, error: "Please set a budget for this job." };
-        if (user.balance < budget)
+        if (!data.consent)
           return {
             ok: false,
-            error: `Insufficient balance. This job needs $${budget} held in escrow, but your balance is $${user.balance}. Please add funds first.`,
+            error:
+              "Please confirm the consent checkbox to collect and store these details.",
+          };
+        const addOnsTotal = addOnsTotalOf(data);
+        const total = budget + addOnsTotal;
+        if (user.balance < total)
+          return {
+            ok: false,
+            error: `Insufficient balance. This job needs $${total} held in escrow (budget $${budget} + add-ons $${addOnsTotal}), but your balance is $${user.balance}. Please add funds first.`,
           };
         const job = {
           id: uid("job"),
           userId,
           ...data,
           budget,
+          addOnsTotal,
           status: "open",
           createdAt: Date.now(),
           acceptedAt: null,
@@ -575,9 +715,9 @@ export function StoreProvider({ children }) {
           ...s,
           jobs: [job, ...s.jobs],
           accounts: s.accounts.map((a) =>
-            a.id === userId ? { ...a, balance: a.balance - budget } : a
+            a.id === userId ? { ...a, balance: a.balance - total } : a
           ),
-          platform: { ...s.platform, escrow: s.platform.escrow + budget },
+          platform: { ...s.platform, escrow: s.platform.escrow + total },
         }));
         return { ok: true, job };
       },
@@ -644,6 +784,7 @@ export function StoreProvider({ children }) {
           const job = s.jobs.find((j) => j.id === jobId);
           if (!job || job.status !== "assigned") return s;
           const fee = commissionOf(job.budget);
+          const held = job.budget + (job.addOnsTotal || 0);
           return {
             ...s,
             jobs: s.jobs.map((j) =>
@@ -658,7 +799,7 @@ export function StoreProvider({ children }) {
             ),
             platform: {
               ...s.platform,
-              escrow: s.platform.escrow - job.budget,
+              escrow: s.platform.escrow - held,
               commission: s.platform.commission + fee,
             },
           };
@@ -780,6 +921,35 @@ export function StoreProvider({ children }) {
           ...s,
           accounts: s.accounts.map((a) =>
             a.id === accountId ? { ...a, verified: !a.verified } : a
+          ),
+        }));
+      },
+
+      /*
+       * Emergency transport is a free logging/coordination feature — no
+       * escrow, no payment. Families call 115/1122 directly; this just
+       * gives the admin team a record of who needs a transfer, where.
+       */
+      logTransportRequest(userId, data) {
+        const record = {
+          id: uid("tr"),
+          userId,
+          ...data,
+          status: "logged",
+          createdAt: Date.now(),
+        };
+        setState((s) => ({
+          ...s,
+          transportRequests: [record, ...s.transportRequests],
+        }));
+        return { ok: true, record };
+      },
+
+      updateTransportStatus(id, status) {
+        setState((s) => ({
+          ...s,
+          transportRequests: s.transportRequests.map((t) =>
+            t.id === id ? { ...t, status } : t
           ),
         }));
       },

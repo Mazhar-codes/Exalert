@@ -1,6 +1,15 @@
 import { useState } from "react";
-import { JOB_STATUS, useStore } from "../../lib/store.jsx";
-import { BadgeCheck, Star, Wallet, PlusCircle, ShieldBan } from "lucide-react";
+import {
+  JOB_STATUS,
+  useStore,
+  MOSQUES,
+  CONSTRUCTION_OPTIONS,
+  KAFAN_OPTIONS,
+  QABAR_CHADAR_OPTIONS,
+  MEMORIAL_PRODUCTS,
+  addOnsTotalOf,
+} from "../../lib/store.jsx";
+import { BadgeCheck, Star, Wallet, PlusCircle, ShieldBan, MapPin, Church, Users, Layers } from "lucide-react";
 import { usdPkr } from "../../lib/img.js";
 
 const AVATAR_COLORS = [
@@ -166,7 +175,7 @@ export function WalletCard({ subtitle }) {
         </span>
         <div>
           <p className="text-xs font-semibold tracking-wide text-ivory/60 uppercase">
-            XEVENTS balance
+            EX-ALERTBOOK balance
           </p>
           <p className="font-serif text-2xl font-semibold text-gold-400">
             {usdPkr(currentUser.balance)}
@@ -182,6 +191,69 @@ export function WalletCard({ subtitle }) {
         <PlusCircle className="h-4 w-4" />
         Add $100 (demo)
       </button>
+    </div>
+  );
+}
+
+/* Compact summary of the grave/kin/janazah/add-on details attached to a job */
+export function JobExtras({ job }) {
+  const rows = [];
+
+  if (job.grave?.sector || job.grave?.graveNumber) {
+    rows.push({
+      icon: MapPin,
+      text: [job.grave.sector, job.grave.graveNumber && `Grave #${job.grave.graveNumber}`]
+        .filter(Boolean)
+        .join(" · "),
+    });
+  }
+
+  if (job.kin?.name) {
+    rows.push({
+      icon: Users,
+      text: `Next of kin: ${job.kin.name} (${job.kin.relation || "relation not set"})`,
+    });
+  }
+
+  if (job.janazah?.mosqueId) {
+    const mosque = MOSQUES.find((m) => m.id === job.janazah.mosqueId);
+    rows.push({
+      icon: Church,
+      text: `Janazah at ${mosque?.name || "selected mosque"}${
+        job.janazah.date ? ` · ${job.janazah.date}` : ""
+      }${job.janazah.time ? ` ${job.janazah.time}` : ""}`,
+    });
+  }
+
+  const addOnNames = [
+    ...(job.construction || []).map((id) => CONSTRUCTION_OPTIONS.find((o) => o.id === id)?.name),
+    job.kafan && job.kafan !== "none" && KAFAN_OPTIONS.find((o) => o.id === job.kafan)?.name,
+    job.qabarChadar &&
+      job.qabarChadar !== "none" &&
+      QABAR_CHADAR_OPTIONS.find((o) => o.id === job.qabarChadar)?.name,
+    ...(job.products || []).map((p) => {
+      const item = MEMORIAL_PRODUCTS.find((m) => m.id === p.id);
+      return item && `${p.qty}× ${item.name}`;
+    }),
+  ].filter(Boolean);
+
+  if (addOnNames.length > 0) {
+    rows.push({
+      icon: Layers,
+      text: `Add-ons: ${addOnNames.join(", ")} — ${usdPkr(job.addOnsTotal || addOnsTotalOf(job))}`,
+    });
+  }
+
+  if (rows.length === 0) return null;
+
+  return (
+    <div className="mt-3 space-y-1.5 rounded-xl bg-ivory-dim px-4 py-3">
+      {rows.map((r, i) => (
+        <p key={i} className="flex items-start gap-2 text-xs leading-relaxed text-slate-soft">
+          <r.icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-600" />
+          {r.text}
+        </p>
+      ))}
     </div>
   );
 }

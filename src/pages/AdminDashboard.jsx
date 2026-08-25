@@ -20,8 +20,12 @@ import {
   ShieldBan,
   CalendarClock,
   Flag,
+  Ambulance,
+  Navigation2,
+  PhoneCall,
 } from "lucide-react";
 import { useStore, ratingOf } from "../lib/store.jsx";
+import { LOCATIONS } from "../lib/geo.js";
 import Shell from "../components/dashboard/Shell.jsx";
 import {
   Avatar,
@@ -30,6 +34,7 @@ import {
   StatCard,
   VerifiedMark,
   BlacklistBadge,
+  JobExtras,
   Stars,
   inputCls,
 } from "../components/dashboard/bits.jsx";
@@ -118,8 +123,10 @@ export default function AdminDashboard() {
     messages,
     complaints,
     platform,
+    transportRequests,
     toggleVerified,
     resolveComplaint,
+    updateTransportStatus,
   } = useStore();
   const [tab, setTab] = useState("overview");
   const [expandedJob, setExpandedJob] = useState(null);
@@ -156,7 +163,7 @@ export default function AdminDashboard() {
       .filter((m) => m.jobId === job.id)
       .sort((a, b) => a.ts - b.ts);
     const lines = [
-      "XEVENTS — Chat Log",
+      "EX-ALERTBOOK — Chat Log",
       `Job ID: ${job.id}`,
       `Job: ${job.service} at ${job.cemetery}, ${job.city} (${job.date})`,
       `Family member: ${nameOf(job.userId)}`,
@@ -169,16 +176,19 @@ export default function AdminDashboard() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `xevents-chat-${job.id}.txt`;
+    a.download = `ex-alertbook-chat-${job.id}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   }
+
+  const openTransportRequests = transportRequests.filter((t) => t.status !== "completed").length;
 
   const tabs = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "users", label: "Users", icon: Users, badge: users.length },
     { id: "workers", label: "Workers", icon: HandHeart, badge: workers.length },
     { id: "jobs", label: "Jobs", icon: Briefcase, badge: jobs.length },
+    { id: "transport", label: "Transport Requests", icon: Ambulance, badge: openTransportRequests },
     { id: "complaints", label: "Complaints", icon: Flag, badge: openComplaints },
   ];
 
@@ -204,6 +214,7 @@ export default function AdminDashboard() {
               <StatCard icon={ShieldBan} label="Blacklisted workers" value={blacklistedCount} />
               <StatCard icon={CalendarClock} label="Expired jobs" value={jobs.filter((j) => j.status === "expired").length} />
               <StatCard icon={Flag} label="Open complaints" value={openComplaints} />
+              <StatCard icon={Ambulance} label="Transport requests" value={openTransportRequests} />
             </div>
           </div>
 
@@ -295,6 +306,7 @@ export default function AdminDashboard() {
             <thead className="border-b border-emerald-900/10 bg-ivory-dim">
               <tr>
                 <th className={th}>Worker</th>
+                <th className={th}>Specialty</th>
                 <th className={th}>Location</th>
                 <th className={th}>Rating</th>
                 <th className={th}>Balance</th>
@@ -314,6 +326,7 @@ export default function AdminDashboard() {
                       <PersonCell account={w} />
                       {w.blacklisted && <div className="mt-1.5 ml-12"><BlacklistBadge /></div>}
                     </td>
+                    <td className={td}>{w.serviceType || "—"}</td>
                     <td className={td}>{w.city}, {w.country}</td>
                     <td className={td}>
                       {rating ? (
@@ -369,7 +382,7 @@ export default function AdminDashboard() {
                   </tr>,
                   expanded && (
                     <tr key={`${w.id}-detail`} className="bg-ivory-dim/60">
-                      <td colSpan={7} className="px-6 py-5">
+                      <td colSpan={8} className="px-6 py-5">
                         {!w.profileSubmitted ? (
                           <p className="text-sm text-slate-soft">
                             This volunteer has not submitted their verification profile yet.
@@ -380,6 +393,8 @@ export default function AdminDashboard() {
                               <p className="mb-1 text-[11px] font-semibold tracking-wider text-slate-soft uppercase">
                                 Identity details
                               </p>
+                              <p><span className="text-slate-soft">Service type:</span> <span className="font-medium text-emerald-900">{w.serviceType || "—"}</span></p>
+                              <p><span className="text-slate-soft">Job description:</span> <span className="font-medium text-emerald-900">{w.serviceDescription || "—"}</span></p>
                               <p><span className="text-slate-soft">Father's name:</span> <span className="font-medium text-emerald-900">{w.fatherName || "—"}</span></p>
                               <p><span className="text-slate-soft">Date of birth:</span> <span className="font-medium text-emerald-900">{w.dob || "—"}</span></p>
                               <p><span className="text-slate-soft">Address:</span> <span className="font-medium text-emerald-900">{w.address || "—"}</span></p>
@@ -467,7 +482,9 @@ export default function AdminDashboard() {
                     </td>
                     <td className={td}>{nameOf(job.userId)}</td>
                     <td className={td}>{job.workerId ? nameOf(job.workerId) : "—"}</td>
-                    <td className={`${td} font-semibold whitespace-nowrap`}>{usdPkr(job.budget)}</td>
+                    <td className={`${td} font-semibold whitespace-nowrap`}>
+                      {usdPkr(job.budget + (job.addOnsTotal || 0))}
+                    </td>
                     <td className={`${td} whitespace-nowrap`}>{job.deadline || "—"}</td>
                     <td className={td}>
                       {job.completedAt
@@ -493,6 +510,9 @@ export default function AdminDashboard() {
                         {job.notes && (
                           <p className="mb-4 max-w-2xl text-sm text-slate-soft italic">“{job.notes}”</p>
                         )}
+                        <div className="mb-4 max-w-2xl">
+                          <JobExtras job={job} />
+                        </div>
                         <div className="mb-4 flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-slate-soft">
                           <span>Posted: <strong className="text-emerald-900">{formatDate(job.createdAt)}</strong></span>
                           <span>Accepted: <strong className="text-emerald-900">{job.acceptedAt ? formatDate(job.acceptedAt) : "—"}</strong></span>
@@ -583,6 +603,86 @@ export default function AdminDashboard() {
               )}
             </tbody>
           </TableCard>
+        </div>
+      )}
+
+      {tab === "transport" && (
+        <div className="space-y-4">
+          {transportRequests.length === 0 ? (
+            <p className="rounded-2xl border border-emerald-900/10 bg-ivory p-8 text-center text-sm text-slate-soft shadow-lift">
+              No transport requests logged yet.
+            </p>
+          ) : (
+            transportRequests.map((t) => {
+              const requester = accounts.find((a) => a.id === t.userId);
+              const pickup = LOCATIONS.find((l) => l.id === t.pickup);
+              const drop = LOCATIONS.find((l) => l.id === t.drop);
+              return (
+                <article
+                  key={t.id}
+                  className={`rounded-2xl border p-6 shadow-lift ${
+                    t.status === "completed" ? "border-emerald-900/10 bg-ivory opacity-75" : "border-red-200 bg-ivory"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      {requester && <Avatar name={requester.name} className="h-9 w-9 text-xs" />}
+                      <div>
+                        <p className="text-sm font-semibold text-emerald-900">
+                          {requester?.name || "Unknown"}{" "}
+                          <span className="font-normal text-slate-soft">· {t.contactPhone}</span>
+                        </p>
+                        <p className="flex items-center gap-1.5 text-xs text-slate-soft">
+                          <Navigation2 className="h-3.5 w-3.5 text-gold-600" />
+                          {pickup?.label || "Unknown"} → {drop?.label || "Unknown"}
+                          {t.distanceKm != null && ` · ${t.distanceKm} km · ~${t.etaMin} min`}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ring-1 ${
+                        t.status === "completed"
+                          ? "bg-emerald-50 text-emerald-700 ring-emerald-700/30"
+                          : t.status === "acknowledged"
+                            ? "bg-gold-100 text-gold-600 ring-gold-500/40"
+                            : "bg-red-50 text-red-600 ring-red-300"
+                      }`}
+                    >
+                      {t.status}
+                    </span>
+                  </div>
+                  {t.notes && (
+                    <p className="mt-3 rounded-xl bg-ivory-dim px-4 py-3 text-sm leading-relaxed text-slate-ink italic">
+                      “{t.notes}”
+                    </p>
+                  )}
+                  <p className="mt-3 text-xs text-slate-soft">Logged {formatTime(t.createdAt)}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {t.status === "logged" && (
+                      <button
+                        type="button"
+                        onClick={() => updateTransportStatus(t.id, "acknowledged")}
+                        className="flex items-center gap-1.5 rounded-lg bg-gold-500 px-4 py-2 text-xs font-bold text-emerald-950 transition hover:bg-gold-400"
+                      >
+                        <PhoneCall className="h-3.5 w-3.5" />
+                        Mark Acknowledged
+                      </button>
+                    )}
+                    {t.status !== "completed" && (
+                      <button
+                        type="button"
+                        onClick={() => updateTransportStatus(t.id, "completed")}
+                        className="flex items-center gap-1.5 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-semibold text-ivory transition hover:bg-emerald-800"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 text-gold-400" />
+                        Mark Completed
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })
+          )}
         </div>
       )}
 

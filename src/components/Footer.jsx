@@ -97,7 +97,7 @@ export default function Footer() {
             <Logo className="h-10 w-10" />
             <span>
               <span className="block font-serif text-2xl leading-none font-semibold tracking-[0.12em]">
-                XEVENTS
+                EX-ALERTBOOK
               </span>
               <span className="block font-serif text-sm text-gold-400 italic">
                 A Glimmer of Hope
@@ -170,7 +170,7 @@ export default function Footer() {
       {/* bottom bar */}
       <div className="relative border-t border-ivory/10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-ivory/45 sm:flex-row">
-          <p>© {new Date().getFullYear()} XEVENTS. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} EX-ALERTBOOK. All rights reserved.</p>
           <p className="flex items-center gap-1.5">
             Crafted with <Heart className="h-3.5 w-3.5 fill-gold-500 text-gold-500" /> and
             reverence, serving families in 32 countries.

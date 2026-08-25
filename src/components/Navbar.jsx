@@ -44,7 +44,7 @@ export default function Navbar() {
           <Logo />
           <span>
             <span className="block font-serif text-xl leading-none font-semibold tracking-[0.12em] text-emerald-900">
-              XEVENTS
+              EX-ALERTBOOK
             </span>
             <span className="block font-serif text-[11px] text-gold-600 italic">
               A Glimmer of Hope

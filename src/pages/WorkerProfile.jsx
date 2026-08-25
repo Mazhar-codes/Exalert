@@ -18,7 +18,9 @@ import {
   ratingOf,
   COMMISSION_PCT,
   FINE_PKR,
+  SERVICE_PROVIDER_TYPES,
 } from "../lib/store.jsx";
+import { Briefcase } from "lucide-react";
 import { inputCls, labelCls, Stars, BlacklistBadge } from "../components/dashboard/bits.jsx";
 import { fileToDataUrl } from "../lib/img.js";
 import { ScrollText, CheckSquare } from "lucide-react";
@@ -237,7 +239,7 @@ function VideoRecorder({ value, onChange }) {
 const TERMS = [
   {
     title: "1. Truthful identity",
-    body: `All details you provide — name, father's name, date of birth, address, CNIC images, and your video introduction — must be genuine and belong to you. Submitting another person's identity or forged documents leads to permanent removal from XEVENTS and may be reported to the authorities.`,
+    body: `All details you provide — name, father's name, date of birth, address, CNIC images, and your video introduction — must be genuine and belong to you. Submitting another person's identity or forged documents leads to permanent removal from EX-ALERTBOOK and may be reported to the authorities.`,
   },
   {
     title: "2. Dignity and conduct",
@@ -245,7 +247,7 @@ const TERMS = [
   },
   {
     title: `3. Platform service fee (${COMMISSION_PCT}%)`,
-    body: `XEVENTS retains a ${COMMISSION_PCT}% service fee from every job payment. When a family marks your job complete, you receive ${100 - COMMISSION_PCT}% of the agreed budget in your XEVENTS balance. This fee funds identity verification, payment protection, dispute resolution, and the platform itself. Example: on a $100 job you receive $85.`,
+    body: `EX-ALERTBOOK retains a ${COMMISSION_PCT}% service fee from every job payment. When a family marks your job complete, you receive ${100 - COMMISSION_PCT}% of the agreed budget in your EX-ALERTBOOK balance. This fee funds identity verification, payment protection, dispute resolution, and the platform itself. Example: on a $100 job you receive $85.`,
   },
   {
     title: "4. Deadlines and blacklisting",
@@ -253,15 +255,15 @@ const TERMS = [
   },
   {
     title: "5. Proof of work",
-    body: `You must upload clear, genuine, unedited photos of your work taken at the actual location. Fake, reused, or misleading photos are treated as fraud. Families and XEVENTS support rely on this proof to release your payment.`,
+    body: `You must upload clear, genuine, unedited photos of your work taken at the actual location. Fake, reused, or misleading photos are treated as fraud. Families and EX-ALERTBOOK support rely on this proof to release your payment.`,
   },
   {
-    title: "6. Payments through XEVENTS only",
-    body: `All payments flow through the XEVENTS balance system. Asking families for direct cash, bank transfer, or off-platform payment is strictly prohibited and results in immediate blacklisting. Your earnings are released to your balance when the family confirms completion.`,
+    title: "6. Payments through EX-ALERTBOOK only",
+    body: `All payments flow through the EX-ALERTBOOK balance system. Asking families for direct cash, bank transfer, or off-platform payment is strictly prohibited and results in immediate blacklisting. Your earnings are released to your balance when the family confirms completion.`,
   },
   {
     title: "7. Chat conduct and archiving",
-    body: `Job conversations close when a job is completed, and every chat log is archived and available to XEVENTS support for dispute and complaint resolution. Do not share personal contact details to move communication off-platform.`,
+    body: `Job conversations close when a job is completed, and every chat log is archived and available to EX-ALERTBOOK support for dispute and complaint resolution. Do not share personal contact details to move communication off-platform.`,
   },
   {
     title: "8. Privacy of families",
@@ -269,7 +271,7 @@ const TERMS = [
   },
   {
     title: "9. Account review",
-    body: `XEVENTS may review, suspend, or remove volunteer accounts at its discretion to protect families, including where complaints, fraudulent proof, or conduct issues arise. Verification may be re-checked at any time.`,
+    body: `EX-ALERTBOOK may review, suspend, or remove volunteer accounts at its discretion to protect families, including where complaints, fraudulent proof, or conduct issues arise. Verification may be re-checked at any time.`,
   },
 ];
 
@@ -356,6 +358,8 @@ export default function WorkerProfile() {
     cnicFront: currentUser.cnicFront || null,
     cnicBack: currentUser.cnicBack || null,
     introVideo: currentUser.introVideo || null,
+    serviceType: currentUser.serviceType || SERVICE_PROVIDER_TYPES[0],
+    serviceDescription: currentUser.serviceDescription || "",
   });
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -425,6 +429,12 @@ export default function WorkerProfile() {
           <span className="text-sm text-slate-soft">No ratings yet</span>
         )}
         {currentUser.blacklisted && <BlacklistBadge />}
+        {currentUser.serviceType && (
+          <span className="ml-auto flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-700/30">
+            <Briefcase className="h-3 w-3" />
+            {currentUser.serviceType}
+          </span>
+        )}
       </div>
 
       {/* Status banner */}
@@ -444,7 +454,7 @@ export default function WorkerProfile() {
       {status === "incomplete" && (
         <p className="flex items-center gap-2.5 rounded-2xl border border-red-300 bg-red-50 px-5 py-4 text-sm font-medium text-red-600">
           <ShieldAlert className="h-5 w-5 shrink-0" />
-          Complete your profile below to get verified. Families trust XEVENTS because
+          Complete your profile below to get verified. Families trust EX-ALERTBOOK because
           every volunteer is identity-checked before taking a job.
         </p>
       )}
@@ -481,6 +491,31 @@ export default function WorkerProfile() {
             Phone / WhatsApp
           </label>
           <input id="phone" value={form.phone} onChange={set("phone")} placeholder="+92 3xx xxxxxxx" className={inputCls} />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="serviceType" className={labelCls}>
+              Service provider type
+            </label>
+            <select id="serviceType" value={form.serviceType} onChange={set("serviceType")} className={inputCls}>
+              {SERVICE_PROVIDER_TYPES.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="serviceDescription" className={labelCls}>
+              Job description
+            </label>
+            <input
+              id="serviceDescription"
+              value={form.serviceDescription}
+              onChange={set("serviceDescription")}
+              placeholder="e.g. Marble grave covering & inscriptions"
+              className={inputCls}
+            />
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

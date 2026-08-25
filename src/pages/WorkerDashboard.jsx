@@ -36,6 +36,7 @@ import {
   StatCard,
   EmptyState,
   WalletCard,
+  JobExtras,
   inputCls,
 } from "../components/dashboard/bits.jsx";
 import { fileToDataUrl, usdPkr } from "../lib/img.js";
@@ -93,6 +94,7 @@ function OpenJobCard({ job, onNeedProfile }) {
       </div>
 
       {job.notes && <p className="mt-3 text-sm leading-relaxed text-slate-soft">{job.notes}</p>}
+      <JobExtras job={job} />
 
       <div className="mt-4">
         {currentUser.blacklisted ? (
@@ -288,6 +290,7 @@ function MyJobCard({ job, onChat }) {
           </button>
         </div>
       )}
+      <JobExtras job={job} />
 
       {/* Photo proof uploads */}
       <div className="mt-4 rounded-xl border border-dashed border-emerald-900/20 p-4">
@@ -374,7 +377,7 @@ function MyJobCard({ job, onChat }) {
           className="mt-4 space-y-2.5 rounded-xl border border-red-200 bg-red-50/60 p-4"
         >
           <p className="text-xs font-semibold text-red-600">
-            Complaint for Job ID {job.id} — sent to XEVENTS support with the
+            Complaint for Job ID {job.id} — sent to EX-ALERTBOOK support with the
             archived chat log.
           </p>
           <textarea
