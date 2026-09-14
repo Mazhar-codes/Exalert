@@ -22,10 +22,6 @@ import {
   Layers,
   Shirt,
   Flower2,
-  Ambulance,
-  Siren,
-  PhoneCall,
-  Navigation2,
   Minus,
   Plus,
 } from "lucide-react";
@@ -39,10 +35,8 @@ import {
   QABAR_CHADAR_OPTIONS,
   MEMORIAL_PRODUCTS,
   RELATIONS,
-  EMERGENCY_NUMBERS,
   addOnsTotalOf,
 } from "../lib/store.jsx";
-import { LOCATIONS, estimateTrip } from "../lib/geo.js";
 import Shell from "../components/dashboard/Shell.jsx";
 import ChatPanel from "../components/ChatPanel.jsx";
 import {
@@ -98,7 +92,7 @@ function ComplaintForm({ job, onDone }) {
       className="mt-3 space-y-2.5 rounded-xl border border-red-200 bg-red-50/60 p-4"
     >
       <p className="text-xs font-semibold text-red-600">
-        Complaint for Job ID {job.id} — sent directly to EX-ALERTBOOK support with the
+        Complaint for Job ID {job.id} — sent directly to EXALERT support with the
         archived chat log.
       </p>
       <textarea
@@ -558,7 +552,7 @@ function PostJobForm({ onPosted }) {
 
   return (
     <div className="max-w-2xl space-y-5">
-      <WalletCard subtitle="Your budget is held safely by EX-ALERTBOOK until the job is completed" />
+      <WalletCard subtitle="Your budget is held safely by EXALERT until the job is completed" />
       <form onSubmit={submit} className="space-y-7 rounded-2xl border border-emerald-900/10 bg-ivory p-7 shadow-lift">
         {/* ── Service ─────────────────────────────────────────── */}
         <div>
@@ -725,7 +719,7 @@ function PostJobForm({ onPosted }) {
               <textarea id="causeOfDeath" rows={2} value={form.causeOfDeath} onChange={set("causeOfDeath")} className={inputCls} />
               <label className="mt-2.5 flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-ink">
                 <input type="checkbox" checked={form.causeConsent} onChange={setChecked("causeConsent")} className="mt-0.5 h-4 w-4 accent-emerald-900" />
-                I consent to sharing this sensitive detail with EX-ALERTBOOK for
+                I consent to sharing this sensitive detail with EXALERT for
                 service fulfillment only.
               </label>
             </div>
@@ -921,164 +915,6 @@ function PostJobForm({ onPosted }) {
   );
 }
 
-/* ── Emergency Transport: real emergency numbers + free request log ──── */
-function EmergencyTransport() {
-  const { currentUser, transportRequests, logTransportRequest } = useStore();
-  const [form, setForm] = useState({ pickup: "", drop: "", contactPhone: "", notes: "" });
-  const [saved, setSaved] = useState(false);
-
-  function set(field) {
-    return (e) => {
-      setSaved(false);
-      setForm((f) => ({ ...f, [field]: e.target.value }));
-    };
-  }
-
-  const trip = form.pickup && form.drop ? estimateTrip(form.pickup, form.drop) : null;
-  const myRequests = transportRequests
-    .filter((t) => t.userId === currentUser.id)
-    .sort((a, b) => b.createdAt - a.createdAt);
-
-  function submit(e) {
-    e.preventDefault();
-    if (!form.pickup || !form.drop || !form.contactPhone.trim()) return;
-    logTransportRequest(currentUser.id, {
-      ...form,
-      distanceKm: trip?.km ?? null,
-      etaMin: trip?.etaMin ?? null,
-    });
-    setForm({ pickup: "", drop: "", contactPhone: "", notes: "" });
-    setSaved(true);
-  }
-
-  return (
-    <div className="max-w-2xl space-y-6">
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
-        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-red-600">
-          <Siren className="h-4.5 w-4.5" />
-          In a genuine emergency, call for an ambulance directly — do not wait
-          on this form.
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {EMERGENCY_NUMBERS.map((n) => (
-            <a
-              key={n.number}
-              href={`tel:${n.number}`}
-              className="flex items-center justify-between rounded-xl border border-red-300 bg-ivory px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-100"
-            >
-              <span className="flex items-center gap-2">
-                <PhoneCall className="h-4 w-4" />
-                {n.label}
-              </span>
-              <span className="font-mono text-base">{n.number}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-emerald-900/10 bg-ivory p-7 shadow-lift">
-        <h2 className="flex items-center gap-2 font-serif text-xl font-semibold text-emerald-900">
-          <Ambulance className="h-5 w-5 text-gold-600" />
-          Log a transport request
-        </h2>
-        <p className="text-xs leading-relaxed text-slate-soft">
-          This records a request for our team to coordinate — it does not
-          dispatch an ambulance itself. For real emergencies, call 115 or 1122
-          above.
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="pickup" className={labelCls}>
-              Pickup location
-            </label>
-            <select id="pickup" value={form.pickup} onChange={set("pickup")} className={inputCls}>
-              <option value="">Select…</option>
-              {LOCATIONS.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="drop" className={labelCls}>
-              Drop-off location
-            </label>
-            <select id="drop" value={form.drop} onChange={set("drop")} className={inputCls}>
-              <option value="">Select…</option>
-              {LOCATIONS.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="contactPhone" className={labelCls}>
-              Contact phone
-            </label>
-            <input id="contactPhone" value={form.contactPhone} onChange={set("contactPhone")} placeholder="+92 3xx xxxxxxx" className={inputCls} />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="transportNotes" className={labelCls}>
-              Notes (optional)
-            </label>
-            <textarea id="transportNotes" rows={2} value={form.notes} onChange={set("notes")} className={inputCls} />
-          </div>
-        </div>
-
-        {trip && (
-          <p className="flex items-center gap-2 rounded-xl bg-emerald-900/[0.04] px-4 py-2.5 text-xs font-medium text-emerald-800">
-            <Navigation2 className="h-3.5 w-3.5 text-gold-600" />
-            Estimated distance: {trip.km} km · ETA ≈ {trip.etaMin} min (straight-line
-            estimate, not live traffic)
-          </p>
-        )}
-
-        {saved && (
-          <p role="status" className="rounded-xl border border-emerald-700/30 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
-            Request logged. Our team will follow up shortly.
-          </p>
-        )}
-
-        <button
-          type="submit"
-          className="flex items-center gap-2 rounded-xl bg-emerald-900 px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-emerald-800 hover:shadow-gold-glow"
-        >
-          <PlusCircle className="h-4 w-4 text-gold-400" />
-          Log Request
-        </button>
-      </form>
-
-      {myRequests.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="font-serif text-lg font-semibold text-emerald-900">Your requests</h3>
-          {myRequests.map((t) => {
-            const pickup = LOCATIONS.find((l) => l.id === t.pickup);
-            const drop = LOCATIONS.find((l) => l.id === t.drop);
-            return (
-              <div key={t.id} className="rounded-xl border border-emerald-900/10 bg-ivory p-4 text-sm shadow-lift">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium text-emerald-900">
-                    {pickup?.label || "Unknown"} → {drop?.label || "Unknown"}
-                  </p>
-                  <span className="rounded-full bg-gold-100 px-2.5 py-0.5 text-[11px] font-semibold text-gold-600 capitalize ring-1 ring-gold-500/40">
-                    {t.status}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-slate-soft">
-                  {t.distanceKm != null && `${t.distanceKm} km · ~${t.etaMin} min · `}
-                  {formatDate(t.createdAt)}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function UserDashboard() {
   const { currentUser, jobs } = useStore();
   const [tab, setTab] = useState("jobs");
@@ -1099,14 +935,13 @@ export default function UserDashboard() {
   const tabs = [
     { id: "jobs", label: "My Jobs", icon: Briefcase, badge: pendingRequests },
     { id: "post", label: "Post a Job", icon: PlusCircle },
-    { id: "transport", label: "Emergency Transport", icon: Ambulance },
   ];
 
   return (
     <Shell roleLabel="Family" tabs={tabs} active={tab} onTab={setTab}>
       {tab === "jobs" && (
         <div className="space-y-6">
-          <WalletCard subtitle="Held securely by EX-ALERTBOOK — funds escrow your posted jobs" />
+          <WalletCard subtitle="Held securely by EXALERT — funds escrow your posted jobs" />
 
           <div className="grid gap-4 sm:grid-cols-4">
             <StatCard icon={Briefcase} label="Jobs posted" value={myJobs.length} accent />
@@ -1164,8 +999,6 @@ export default function UserDashboard() {
       )}
 
       {tab === "post" && <PostJobForm onPosted={() => setTab("jobs")} />}
-
-      {tab === "transport" && <EmergencyTransport />}
 
       <AnimatePresence>
         {chatJob && (

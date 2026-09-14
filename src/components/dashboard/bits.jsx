@@ -175,7 +175,7 @@ export function WalletCard({ subtitle }) {
         </span>
         <div>
           <p className="text-xs font-semibold tracking-wide text-ivory/60 uppercase">
-            EX-ALERTBOOK balance
+            EXALERT balance
           </p>
           <p className="font-serif text-2xl font-semibold text-gold-400">
             {usdPkr(currentUser.balance)}

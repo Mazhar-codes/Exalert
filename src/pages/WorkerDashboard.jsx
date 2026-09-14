@@ -377,7 +377,7 @@ function MyJobCard({ job, onChat }) {
           className="mt-4 space-y-2.5 rounded-xl border border-red-200 bg-red-50/60 p-4"
         >
           <p className="text-xs font-semibold text-red-600">
-            Complaint for Job ID {job.id} — sent to EX-ALERTBOOK support with the
+            Complaint for Job ID {job.id} — sent to EXALERT support with the
             archived chat log.
           </p>
           <textarea

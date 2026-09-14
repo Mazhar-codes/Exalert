@@ -1,4 +1,4 @@
-# EX-ALERTBOOK — A Glimmer of Hope
+# EXALERT — A Glimmer of Hope
 
 Deathcare, grave maintenance, and funeral service coordination for
 families living overseas. Families abroad can book and track grave care,
@@ -6,7 +6,7 @@ burial, janazah, kull, and khatam services back home, verified volunteers
 and service providers fulfill them, and a platform escrow protects both
 sides until the job is done.
 
-**Live demo:** https://mazhar-codes.github.io/Xevents/
+**Live demo:** https://mazhar-codes.github.io/Exalert/
 
 > **Status: client-facing demo / prototype.** There is no backend yet —
 > all data (accounts, jobs, messages, payments) is mocked and persisted in
@@ -38,9 +38,9 @@ The auth page has tap-to-fill demo tiles for all three roles:
 
 | Role   | Email                        | Password  |
 | ------ | ---------------------------- | --------- |
-| Admin  | `admin@ex-alertbook.com`     | `admin123`  |
-| Family | `user@ex-alertbook.com`      | `user123`   |
-| Worker | `worker@ex-alertbook.com`    | `worker123` |
+| Admin  | `admin@exalert.com`     | `admin123`  |
+| Family | `user@exalert.com`      | `user123`   |
+| Worker | `worker@exalert.com`    | `worker123` |
 
 ## What's in the app
 
@@ -48,16 +48,14 @@ The auth page has tap-to-fill demo tiles for all three roles:
   (cemetery/sector/grave number), deceased & next-of-kin details, optional
   janazah booking, grave construction and kafan/qabar-chadar add-ons, and
   a memorial products catalog (flowers, wreaths, etc.), all held in escrow
-  until the job is completed; an Emergency Transport tab with real
-  Pakistani emergency numbers (Edhi 115 / Rescue 1122) and a no-API
-  distance/ETA estimator for logging transport requests.
+  until the job is completed.
 - **Worker dashboard** — browse and request open jobs, upload photo proof,
   chat with the family, and a profile/verification flow (CNIC upload,
   video introduction, service-provider specialty & description) that
   gates job requests until admin-approved.
-- **Admin dashboard** — oversee users, workers, jobs, transport requests,
-  and complaints; verify workers; export chat logs; track platform
-  escrow, commission, and fines.
+- **Admin dashboard** — oversee users, workers, jobs, and complaints;
+  verify workers; export chat logs; track platform escrow, commission,
+  and fines.
 
 ## Deployment
 

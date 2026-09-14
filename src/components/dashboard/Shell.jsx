@@ -23,7 +23,7 @@ export default function Shell({ roleLabel, tabs, active, onTab, children }) {
           <Logo className="h-9 w-9" />
           <span>
             <span className="block font-serif text-lg leading-none font-semibold tracking-[0.12em]">
-              EX-ALERTBOOK
+              EXALERT
             </span>
             <span className="block font-serif text-[11px] text-gold-400 italic">
               A Glimmer of Hope

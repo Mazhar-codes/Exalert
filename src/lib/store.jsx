@@ -8,7 +8,7 @@ import {
 import { PKR_RATE } from "./img.js";
 
 /*
- * Mock data layer for the EX-ALERTBOOK MVP.
+ * Mock data layer for the EXALERT MVP.
  * Everything persists to localStorage so the demo survives reloads and
  * syncs across tabs. When the real backend arrives, this file is the
  * single seam to replace: keep the action signatures, swap the internals
@@ -20,8 +20,8 @@ import { PKR_RATE } from "./img.js";
  * jobs refund the user. Blacklist fines flow into platform fines.
  */
 
-const STORE_KEY = "ex-alertbook-store-v5";
-const SESSION_KEY = "ex-alertbook-session-v1";
+const STORE_KEY = "exalert-store-v5";
+const SESSION_KEY = "exalert-session-v1";
 
 export const FINE_PKR = 5000;
 export const FINE_USD = Math.round(FINE_PKR / PKR_RATE); // ≈ $18
@@ -125,17 +125,10 @@ export const RELATIONS = ["Spouse", "Child", "Parent", "Sibling", "Other relativ
 /* ── Worker specialty / service-provider type ─────────────────────────── */
 export const SERVICE_PROVIDER_TYPES = [
   "General Volunteer",
-  "Ambulance & Transport",
   "Florist",
   "Mason / Construction",
   "Kafan & Shroud Provider",
   "Janazah Coordinator",
-];
-
-/* ── Emergency transport: real Pakistani emergency lines ──────────────── */
-export const EMERGENCY_NUMBERS = [
-  { label: "Edhi Ambulance", number: "115" },
-  { label: "Rescue 1122", number: "1122" },
 ];
 
 export function addOnsTotalOf({ construction = [], kafan, qabarChadar, products = [] } = {}) {
@@ -160,9 +153,9 @@ export const JOB_STATUS = {
 };
 
 export const DEMO_CREDENTIALS = [
-  { role: "admin", email: "admin@ex-alertbook.com", password: "admin123" },
-  { role: "user", email: "user@ex-alertbook.com", password: "user123" },
-  { role: "worker", email: "worker@ex-alertbook.com", password: "worker123" },
+  { role: "admin", email: "admin@exalert.com", password: "admin123" },
+  { role: "user", email: "user@exalert.com", password: "user123" },
+  { role: "worker", email: "worker@exalert.com", password: "worker123" },
 ];
 
 export function ratingOf(worker) {
@@ -195,7 +188,7 @@ function buildSeed() {
         id: "a1",
         role: "admin",
         name: "Mazhar Ali",
-        email: "admin@ex-alertbook.com",
+        email: "admin@exalert.com",
         password: "admin123",
         city: "Karachi",
         country: "Pakistan",
@@ -209,7 +202,7 @@ function buildSeed() {
         id: "u1",
         role: "user",
         name: "Ayesha Rahman",
-        email: "user@ex-alertbook.com",
+        email: "user@exalert.com",
         password: "user123",
         city: "Manchester",
         country: "United Kingdom",
@@ -223,7 +216,7 @@ function buildSeed() {
         id: "w1",
         role: "worker",
         name: "Bilal Hussain",
-        email: "worker@ex-alertbook.com",
+        email: "worker@exalert.com",
         password: "worker123",
         city: "Karachi",
         country: "Pakistan",
@@ -473,20 +466,6 @@ function buildSeed() {
       fines: 0,
       commission: 30, // 15% of the completed j3 ($200)
     },
-    transportRequests: [
-      {
-        id: "tr1",
-        userId: "u2",
-        pickup: "services-hospital-lhr",
-        drop: "eternal-rest",
-        contactPhone: "+1 713 555 0144",
-        notes: "Transfer after passing at the hospital, family arriving within the hour.",
-        distanceKm: 6.4,
-        etaMin: 10,
-        status: "acknowledged",
-        createdAt: now - 6 * day,
-      },
-    ],
   };
 }
 
@@ -606,7 +585,6 @@ export function StoreProvider({ children }) {
       messages: state.messages,
       complaints: state.complaints,
       platform: state.platform,
-      transportRequests: state.transportRequests,
       currentUser: currentUser || null,
 
       login(email, password) {
@@ -921,35 +899,6 @@ export function StoreProvider({ children }) {
           ...s,
           accounts: s.accounts.map((a) =>
             a.id === accountId ? { ...a, verified: !a.verified } : a
-          ),
-        }));
-      },
-
-      /*
-       * Emergency transport is a free logging/coordination feature — no
-       * escrow, no payment. Families call 115/1122 directly; this just
-       * gives the admin team a record of who needs a transfer, where.
-       */
-      logTransportRequest(userId, data) {
-        const record = {
-          id: uid("tr"),
-          userId,
-          ...data,
-          status: "logged",
-          createdAt: Date.now(),
-        };
-        setState((s) => ({
-          ...s,
-          transportRequests: [record, ...s.transportRequests],
-        }));
-        return { ok: true, record };
-      },
-
-      updateTransportStatus(id, status) {
-        setState((s) => ({
-          ...s,
-          transportRequests: s.transportRequests.map((t) =>
-            t.id === id ? { ...t, status } : t
           ),
         }));
       },
