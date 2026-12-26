@@ -8,8 +8,8 @@ dist/
 *.log
 npm-debug.log*
 
-# Local Claude Code settings
-.claude/settings.local.json
+# Local Mazhar-codes Code settings
+.mazhar-codes/settings.local.json
 XEVENTS_MEMORY.md
 
 # Editor / OS
